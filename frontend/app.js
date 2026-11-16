@@ -5,16 +5,16 @@
 
   const I18N = {
     hi: {
-      'hero.title': 'बोलिए। सही जगह शिकायत पहुँचेगी।',
-      'hero.lead': 'अपनी भाषा में अपनी समस्या बताइए — हम सही विभाग ढूँढेंगे, पूरी शिकायत लिखेंगे, और बताएँगे कि कहाँ और कैसे दर्ज करनी है।',
-      'mic.idle': 'माइक दबाकर बोलना शुरू करें', 'mic.rec': 'सुन रहे हैं… पूरा होने पर फिर दबाएँ', 'mic.denied': 'माइक की अनुमति नहीं मिली — नीचे लिखकर बताइए',
-      'type.summary': 'या लिखकर बताइए', 'type.placeholder': 'जैसे: हमारे मोहल्ले में 3 दिन से कचरा नहीं उठा, सेक्टर 12, नोएडा', 'type.send': 'आगे बढ़ें',
-      'examples.label': 'उदाहरण:',
-      'steps.upload': 'आवाज़ भेजी जा रही है', 'steps.transcribe': 'सुन रहे हैं (Amazon Transcribe)', 'steps.route': 'सही विभाग ढूँढ रहे हैं (Amazon Bedrock)', 'steps.draft': 'शिकायत लिख रहे हैं',
-      'common.cancel': 'रद्द करें', 'urgent.title': 'तुरंत करें',
-      'result.goesTo': 'यह शिकायत यहाँ जाएगी', 'result.listen': 'सुनें', 'result.fallback': 'नोट: AI सेवा उपलब्ध नहीं थी, इसलिए यह मसौदा नियमों से बना है — विवरण स्वयं भरें।',
-      'result.where': 'कहाँ दर्ज करें', 'result.timeline': 'समय-सीमा:', 'result.missing': 'शिकायत पूरी करने के लिए ये बताइए', 'result.refine': 'जवाब जोड़ें और शिकायत सुधारें',
-      'result.draft': 'तैयार शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई ✓', 'result.print': 'PDF / प्रिंट', 'result.share': 'साझा करें', 'result.caseId': 'केस आईडी:',
+      'hero.title': 'बोलिए। शिकायत सही जगह पहुँचेगी।',
+      'hero.lead': 'अपनी भाषा में अपनी समस्या बताइए। हम बताएँगे कि यह किस विभाग का काम है, शिकायत पूरी लिखकर देंगे, और कहाँ दर्ज करनी है।',
+      'mic.idle': 'बोलने के लिए दबाएँ', 'mic.rec': 'सुन रहे हैं — पूरा होने पर फिर दबाएँ', 'mic.denied': 'माइक उपलब्ध नहीं — नीचे लिखिए',
+      'type.summary': 'या लिखिए', 'type.placeholder': 'जैसे: हमारे मोहल्ले में 3 दिन से कचरा नहीं उठा, सेक्टर 12, नोएडा', 'type.send': 'आगे बढ़ें',
+      'examples.label': 'उदाहरण',
+      'steps.upload': 'आवाज़ भेजी जा रही है', 'steps.transcribe': 'सुन रहे हैं', 'steps.route': 'सही विभाग ढूँढ रहे हैं', 'steps.draft': 'शिकायत लिख रहे हैं',
+      'common.cancel': 'रद्द करें', 'urgent.title': 'सबसे पहले',
+      'result.goesTo': 'यह शिकायत यहाँ जाएगी', 'result.listen': 'सुनें', 'result.fallback': 'नोट: AI सेवा उपलब्ध नहीं थी; यह मसौदा नियमों से बना है — विवरण स्वयं भरें।',
+      'result.where': 'कहाँ दर्ज करें', 'result.timeline': 'समय-सीमा', 'result.missing': 'शिकायत पूरी करने के लिए', 'result.refine': 'जवाब जोड़ें',
+      'result.draft': 'तैयार शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई', 'result.print': 'PDF', 'result.share': 'साझा करें', 'result.caseId': 'केस',
       'result.facts': 'हमने जो समझा', 'result.next': 'अगले कदम', 'result.again': 'नई शिकायत',
       'foot.note': 'आपकी आवाज़ 48 घंटे में हट जाती है। हम कोई शिकायत दर्ज नहीं करते — हम आपको सही जगह, पूरी तैयारी के साथ पहुँचाते हैं। आधिकारिक पोर्टल/हेल्पलाइन ही अंतिम स्रोत हैं।',
       'impact.cases': 'शिकायतें रूट की गईं', 'impact.langs': 'भाषाएँ', 'impact.time': 'औसत समय',
@@ -23,14 +23,14 @@
     en: {
       'hero.title': 'Say it. It reaches the right desk.',
       'hero.lead': 'Describe your problem in your own language. We find the authority that actually handles it, write a complete complaint, and tell you exactly where and how to file it.',
-      'mic.idle': 'Press the mic and start speaking', 'mic.rec': 'Listening… press again when done', 'mic.denied': 'Microphone not allowed — type below instead',
-      'type.summary': 'Or type it', 'type.placeholder': 'e.g. Garbage has not been collected for 3 days in Sector 12, Noida', 'type.send': 'Continue',
-      'examples.label': 'Examples:',
-      'steps.upload': 'Uploading your voice', 'steps.transcribe': 'Listening (Amazon Transcribe)', 'steps.route': 'Finding the right authority (Amazon Bedrock)', 'steps.draft': 'Writing your complaint',
-      'common.cancel': 'Cancel', 'urgent.title': 'Do this first',
+      'mic.idle': 'Press to speak', 'mic.rec': 'Listening — press again when done', 'mic.denied': 'Microphone unavailable — type below',
+      'type.summary': 'Or write', 'type.placeholder': 'e.g. Garbage has not been collected for 3 days in Sector 12, Noida', 'type.send': 'Continue',
+      'examples.label': 'Examples',
+      'steps.upload': 'Uploading your voice', 'steps.transcribe': 'Listening', 'steps.route': 'Finding the right authority', 'steps.draft': 'Writing your complaint',
+      'common.cancel': 'Cancel', 'urgent.title': 'First',
       'result.goesTo': 'This complaint goes to', 'result.listen': 'Listen', 'result.fallback': 'Note: the AI service was unavailable, so this draft was built from rules — fill in the details yourself.',
-      'result.where': 'Where to file', 'result.timeline': 'Timeline:', 'result.missing': 'Answer these to complete the complaint', 'result.refine': 'Add answers and improve the draft',
-      'result.draft': 'Ready complaint', 'result.copy': 'Copy', 'result.copied': 'Copied ✓', 'result.print': 'PDF / Print', 'result.share': 'Share', 'result.caseId': 'Case ID:',
+      'result.where': 'Where to file', 'result.timeline': 'Timeline', 'result.missing': 'To complete the complaint', 'result.refine': 'Add answers',
+      'result.draft': 'Ready complaint', 'result.copy': 'Copy', 'result.copied': 'Copied', 'result.print': 'PDF', 'result.share': 'Share', 'result.caseId': 'Case',
       'result.facts': 'What we understood', 'result.next': 'Next steps', 'result.again': 'New complaint',
       'foot.note': 'Your audio is deleted within 48 hours. We do not file anything for you — we get you to the right place, fully prepared. Official portals and helplines are the final word.',
       'impact.cases': 'complaints routed', 'impact.langs': 'languages', 'impact.time': 'median time',
@@ -86,7 +86,7 @@
       timerId = setInterval(() => { const s = Math.floor((Date.now() - startedAt) / 1000); $('timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s >= 90) recorder.stop(); }, 250);
     } catch (e) {
       $('micState').textContent = t('mic.denied');
-      document.querySelector('.type-instead').open = true;
+      $('text').focus();
     }
   }
   mic.addEventListener('click', toggleRecord);
@@ -143,7 +143,7 @@
   }
 
   $('sendText').addEventListener('click', () => { const v = $('text').value.trim(); if (v.length > 4) { aborter = new AbortController(); runDraft(v); } });
-  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('text').value = EXAMPLES[c.dataset.example]; document.querySelector('.type-instead').open = true; $('text').focus(); }));
+  document.querySelectorAll('[data-example]').forEach(c => c.addEventListener('click', () => { $('text').value = EXAMPLES[c.dataset.example]; $('text').focus(); }));
   $('cancelWork').addEventListener('click', () => { aborter?.abort(); show('capture'); });
   $('again').addEventListener('click', () => { current = null; $('text').value = ''; show('capture'); });
 
@@ -222,9 +222,8 @@
   async function loadImpact() {
     try {
       const s = await api('/stats');
-      $('impact').innerHTML = '';
-      const add = (n, label) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = n; d.append(b, document.createTextNode(label)); $('impact').appendChild(d); };
-      add(s.total, t('impact.cases')); add(Object.keys(s.by_language || {}).length, t('impact.langs')); if (s.median_ms) add((s.median_ms / 1000).toFixed(1) + ' s', t('impact.time'));
+      const langs = Object.keys(s.by_language || {}).length;
+      $('impact').textContent = s.total ? `${s.total} ${t('impact.cases')} · ${langs} ${t('impact.langs')}${s.median_ms ? ' · ' + t('impact.time') + ' ' + (s.median_ms / 1000).toFixed(1) + ' s' : ''}` : '';
     } catch { /* stats are optional */ }
   }
   loadImpact();

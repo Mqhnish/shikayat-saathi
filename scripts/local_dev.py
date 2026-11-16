@@ -33,8 +33,12 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=str(FRONTEND), **k)
 
     def log_message(self, fmt, *args):  # quieter
-        if "/api/" in (args[0] if args else ""):
+        if args and "/api/" in str(args[0]):
             sys.stderr.write("%s\n" % (fmt % args))
+
+    def end_headers(self):  # dev: never let the browser cache the shell
+        self.send_header("cache-control", "no-store")
+        super().end_headers()
 
     def _json(self, status: int, body) -> None:
         data = json.dumps(body, ensure_ascii=False).encode()
