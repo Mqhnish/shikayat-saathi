@@ -1,0 +1,24 @@
+# Submission checklist — Round 1 due 30 Nov 2026, 23:59 IST (Team Leader submits)
+
+Competition ID `AWS-FA84D74264CD` · Team `TM-92C24CF34FD` · Contact siddhi@techfest.org (queries only via the portal's Doubt section)
+
+## Before 27 Nov (recommended)
+- [ ] Every member: AWS Builder Center profile + SheerID student verification (unlocks Skill Builder, $30 credits, cert voucher). Note each **Builder Center alias** — the submission form asks for it.
+- [ ] One AWS account for the team (Free Tier). Enable Bedrock model access for Amazon Nova Lite (us-east-1). Set a budget alert ($5).
+
+## Build / deploy
+- [ ] `./scripts/deploy.sh` → note `SiteUrl` (must stay live through Demo Day 17 Dec — do not delete the stack).
+- [ ] Test on a real phone over mobile data: mic permission, Hindi voice, Marathi/Tamil voice, typed English, copy, print, share, Listen.
+- [ ] Run the 60-case accuracy set (`docs/EVAL.md` — to create) and put the numbers in the idea brief and video.
+
+## Google Drive folder (single folder, "anyone with the link can view")
+- [ ] `IdeaBrief.pdf` (from docs/IDEA-BRIEF.md)
+- [ ] `BuildSummary.pdf` (from docs/BUILD-SUMMARY.md)
+- [ ] `PrototypeURL.txt` — the live CloudFront URL (+ API URL)
+- [ ] `Repository.txt` — GitHub link (make the repo public before submitting)
+- [ ] `Demo.mp4` (< 3 min) — or an unlisted YouTube link in a .txt
+- [ ] Paste the folder link into the **Submission Link** field on techfest.org; also paste Builder Center alias, idea and live URL where the form asks.
+
+## Repo hygiene
+- [ ] No AWS keys anywhere (`git grep -i "AKIA"`), `samconfig.toml` ignored.
+- [ ] README setup works from a clean clone.

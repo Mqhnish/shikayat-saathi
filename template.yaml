@@ -1,0 +1,210 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Shikayat Saathi — voice-first civic grievance assistant for India (Campus to Cloud Hackathon, Techfest 2026-27).
+  Static PWA on S3 + CloudFront; HTTP API + Lambda; Transcribe, Bedrock, Translate, Polly; DynamoDB for cases.
+  Everything here fits the AWS Free Tier except Bedrock, which bills per token (a few paise per complaint).
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: us.amazon.nova-lite-v1:0
+    Description: Bedrock model (inference profile) used for routing + drafting. Nova Lite is cheap and handles Hindi well.
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+    Description: Region where the Bedrock model is enabled (Model access must be requested once in the console).
+  PollyVoiceId:
+    Type: String
+    Default: Kajal
+    Description: Amazon Polly neural voice for Hindi/English summaries.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 512
+    Architectures: [arm64]
+    Environment:
+      Variables:
+        CASES_TABLE: !Ref CasesTable
+        AUDIO_BUCKET: !Ref AudioBucket
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        BEDROCK_REGION: !Ref BedrockRegion
+        POLLY_VOICE_ID: !Ref PollyVoiceId
+        LOG_LEVEL: INFO
+
+Resources:
+  # ---------- data ----------
+  CasesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: case_id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: case_id, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: expires_at, Enabled: true }
+
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules: [{ Id: expire-audio, Status: Enabled, ExpirationInDays: 2 }]
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT, GET]
+            AllowedOrigins: ['*']
+            AllowedHeaders: ['*']
+            MaxAge: 3000
+
+  # ---------- API ----------
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: ['content-type']
+
+  UploadUrlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handlers.upload_url
+      Policies:
+        - S3WritePolicy: { BucketName: !Ref AudioBucket }
+      Events:
+        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /upload-url, Method: POST } }
+
+  TranscribeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handlers.transcribe_entry
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - S3WritePolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: '*'
+      Events:
+        Start: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /transcribe, Method: POST } }
+        Status: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /transcribe/{job}, Method: GET } }
+
+  DraftFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handlers.draft
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CasesTable }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:Converse]
+              Resource: '*'
+            - Effect: Allow
+              Action: [translate:TranslateText]
+              Resource: '*'
+      Events:
+        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /draft, Method: POST } }
+
+  SpeakFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handlers.speak
+      Policies:
+        - S3WritePolicy: { BucketName: !Ref AudioBucket }
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [polly:SynthesizeSpeech]
+              Resource: '*'
+      Events:
+        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /speak, Method: POST } }
+
+  CaseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handlers.get_case
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref CasesTable }
+      Events:
+        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /case/{id}, Method: GET } }
+
+  StatsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handlers.stats
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref CasesTable }
+      Events:
+        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /stats, Method: GET } }
+
+  # ---------- static site ----------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+
+  SiteOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals: { 'AWS:SourceArn': !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}' }
+
+  SiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOriginAccessControl.Id
+            S3OriginConfig: { OriginAccessIdentity: '' }
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # CachingOptimized
+          Compress: true
+        CustomErrorResponses:
+          - { ErrorCode: 404, ResponseCode: 200, ResponsePagePath: /index.html }
+          - { ErrorCode: 403, ResponseCode: 200, ResponsePagePath: /index.html }
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  SiteUrl:
+    Value: !Sub 'https://${SiteDistribution.DomainName}'
+  SiteBucketName:
+    Value: !Ref SiteBucket
+  AudioBucketName:
+    Value: !Ref AudioBucket
+  CasesTableName:
+    Value: !Ref CasesTable

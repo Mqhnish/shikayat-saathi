@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shikayat Saathi — बोलिए, सही जगह शिकायत पहुँचेगी</title>
+<meta name="description" content="Speak your problem in your language. Shikayat Saathi finds the right authority, drafts a complete complaint, and tells you exactly where to file it.">
+<meta name="theme-color" content="#0F4C5C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&family=Noto+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" data-i18n-skip>
+    <img src="icon.svg" alt="" width="32" height="32">
+    <span><b>Shikayat Saathi</b><small>शिकायत साथी</small></span>
+  </a>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="hi" class="active">हिन्दी</button>
+    <button data-lang="en">English</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- 1. Capture -->
+  <section id="capture" class="screen active">
+    <h1 data-i18n="hero.title">बोलिए। सही जगह शिकायत पहुँचेगी।</h1>
+    <p class="lead" data-i18n="hero.lead">अपनी भाषा में अपनी समस्या बताइए — हम सही विभाग ढूँढेंगे, पूरी शिकायत लिखेंगे, और बताएँगे कि कहाँ और कैसे दर्ज करनी है।</p>
+
+    <div class="mic-wrap">
+      <button id="mic" class="mic" aria-label="Record">
+        <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11h-2z"/></svg>
+      </button>
+      <div id="micState" class="mic-state" data-i18n="mic.idle">माइक दबाकर बोलना शुरू करें</div>
+      <div id="timer" class="timer hidden">0:00</div>
+    </div>
+
+    <details class="type-instead">
+      <summary data-i18n="type.summary">या लिखकर बताइए</summary>
+      <textarea id="text" rows="4" data-i18n-placeholder="type.placeholder" placeholder="जैसे: हमारे मोहल्ले में 3 दिन से कचरा नहीं उठा, सेक्टर 12, नोएडा"></textarea>
+      <button id="sendText" class="btn primary" data-i18n="type.send">आगे बढ़ें</button>
+    </details>
+
+    <div class="examples">
+      <span data-i18n="examples.label">उदाहरण:</span>
+      <button class="chip" data-example="hi1">कचरा नहीं उठा</button>
+      <button class="chip" data-example="hi2">UPI से पैसे कट गए</button>
+      <button class="chip" data-example="en1">Scholarship not credited</button>
+      <button class="chip" data-example="hi3">स्ट्रीट लाइट खराब</button>
+    </div>
+  </section>
+
+  <!-- 2. Working -->
+  <section id="working" class="screen">
+    <div class="steps">
+      <div class="step" id="st-upload"><span class="dot"></span><span data-i18n="steps.upload">आवाज़ भेजी जा रही है</span></div>
+      <div class="step" id="st-transcribe"><span class="dot"></span><span data-i18n="steps.transcribe">सुन रहे हैं (Amazon Transcribe)</span></div>
+      <div class="step" id="st-route"><span class="dot"></span><span data-i18n="steps.route">सही विभाग ढूँढ रहे हैं (Amazon Bedrock)</span></div>
+      <div class="step" id="st-draft"><span class="dot"></span><span data-i18n="steps.draft">शिकायत लिख रहे हैं</span></div>
+    </div>
+    <blockquote id="heard" class="heard hidden"></blockquote>
+    <button id="cancelWork" class="btn ghost" data-i18n="common.cancel">रद्द करें</button>
+  </section>
+
+  <!-- 3. Result -->
+  <section id="result" class="screen">
+    <div id="urgent" class="urgent hidden">
+      <strong data-i18n="urgent.title">तुरंत करें</strong>
+      <span id="urgentText"></span>
+    </div>
+
+    <div class="card authority">
+      <div class="eyebrow" data-i18n="result.goesTo">यह शिकायत यहाँ जाएगी</div>
+      <h2 id="authority"></h2>
+      <p id="summary" class="summary"></p>
+      <button id="listen" class="btn small ghost">🔊 <span data-i18n="result.listen">सुनें</span></button>
+      <div id="fallbackNote" class="note hidden" data-i18n="result.fallback">नोट: AI सेवा उपलब्ध नहीं थी, इसलिए यह मसौदा नियमों से बना है — विवरण स्वयं भरें।</div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow" data-i18n="result.where">कहाँ दर्ज करें</div>
+      <ol id="channels" class="channels"></ol>
+      <p class="timeline"><span data-i18n="result.timeline">समय-सीमा:</span> <span id="timeline"></span></p>
+    </div>
+
+    <div class="card" id="missingCard">
+      <div class="eyebrow" data-i18n="result.missing">शिकायत पूरी करने के लिए ये बताइए</div>
+      <form id="missingForm" class="missing"></form>
+      <button id="refine" class="btn primary small" data-i18n="result.refine">जवाब जोड़ें और शिकायत सुधारें</button>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span data-i18n="result.draft">तैयार शिकायत</span> <span class="tabs"><button data-tab="en" class="active">English</button><button data-tab="ul" id="ulTab">हिन्दी</button></span></div>
+      <pre id="complaintEn" class="complaint"></pre>
+      <pre id="complaintUl" class="complaint hidden"></pre>
+      <div class="row">
+        <button id="copy" class="btn primary" data-i18n="result.copy">कॉपी करें</button>
+        <button id="print" class="btn" data-i18n="result.print">PDF / प्रिंट</button>
+        <button id="share" class="btn" data-i18n="result.share">साझा करें</button>
+      </div>
+      <p class="case"><span data-i18n="result.caseId">केस आईडी:</span> <code id="caseId"></code> · <span id="elapsed"></span></p>
+    </div>
+
+    <div class="card facts">
+      <div class="eyebrow" data-i18n="result.facts">हमने जो समझा</div>
+      <dl id="facts"></dl>
+      <div class="eyebrow" data-i18n="result.next">अगले कदम</div>
+      <ol id="nextSteps"></ol>
+    </div>
+
+    <button id="again" class="btn ghost wide" data-i18n="result.again">नई शिकायत</button>
+  </section>
+</main>
+
+<footer class="foot">
+  <div id="impact" class="impact"></div>
+  <p data-i18n="foot.note">आपकी आवाज़ 48 घंटे में हट जाती है। हम कोई शिकायत दर्ज नहीं करते — हम आपको सही जगह, पूरी तैयारी के साथ पहुँचाते हैं। आधिकारिक पोर्टल/हेल्पलाइन ही अंतिम स्रोत हैं।</p>
+  <p class="built">Built on AWS by Team Tokenisers · Campus to Cloud Hackathon, Techfest IIT Bombay 2026</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

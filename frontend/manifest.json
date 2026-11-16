@@ -1,0 +1,11 @@
+{
+  "name": "Shikayat Saathi — शिकायत साथी",
+  "short_name": "Shikayat Saathi",
+  "description": "Speak your problem in your language; get the right authority, a complete complaint and where to file it.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#0F4C5C",
+  "lang": "hi",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
