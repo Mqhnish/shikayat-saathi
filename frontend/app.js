@@ -5,30 +5,30 @@
 
   const I18N = {
     hi: {
-      'hero.title': 'बोलिए। शिकायत सही जगह पहुँचेगी।',
-      'hero.lead': 'अपनी भाषा में अपनी समस्या बताइए। हम बताएँगे कि यह किस विभाग का काम है, शिकायत पूरी लिखकर देंगे, और कहाँ दर्ज करनी है।',
-      'mic.idle': 'बोलने के लिए दबाएँ', 'mic.rec': 'सुन रहे हैं — पूरा होने पर फिर दबाएँ', 'mic.denied': 'माइक उपलब्ध नहीं — नीचे लिखिए',
-      'type.summary': 'या लिखिए', 'type.placeholder': 'जैसे: हमारे मोहल्ले में 3 दिन से कचरा नहीं उठा, सेक्टर 12, नोएडा', 'type.send': 'आगे बढ़ें',
-      'examples.label': 'उदाहरण',
-      'steps.upload': 'आवाज़ भेजी जा रही है', 'steps.transcribe': 'सुन रहे हैं', 'steps.route': 'सही विभाग ढूँढ रहे हैं', 'steps.draft': 'शिकायत लिख रहे हैं',
-      'common.cancel': 'रद्द करें', 'urgent.title': 'सबसे पहले',
-      'result.goesTo': 'यह शिकायत यहाँ जाएगी', 'result.listen': 'सुनें', 'result.fallback': 'नोट: AI सेवा उपलब्ध नहीं थी; यह मसौदा नियमों से बना है — विवरण स्वयं भरें।',
-      'result.where': 'कहाँ दर्ज करें', 'result.timeline': 'समय-सीमा', 'result.missing': 'शिकायत पूरी करने के लिए', 'result.refine': 'जवाब जोड़ें',
-      'result.blanks': n => `${n} जगह आपको भरनी हैं — सीधे पत्र में टाइप करें।`, 'result.noBlanks': 'पत्र पूरा है। चाहें तो सीधे पत्र में बदलाव करें।',
-      'result.draft': 'तैयार शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई', 'result.print': 'PDF', 'result.share': 'साझा करें', 'result.caseId': 'केस',
-      'result.facts': 'हमने जो समझा', 'result.next': 'अगले कदम', 'result.again': 'नई शिकायत',
-      'foot.note': 'आपकी आवाज़ 48 घंटे में हट जाती है। हम कोई शिकायत दर्ज नहीं करते — हम आपको सही जगह, पूरी तैयारी के साथ पहुँचाते हैं। आधिकारिक पोर्टल/हेल्पलाइन ही अंतिम स्रोत हैं।',
-      'impact.cases': 'शिकायतें रूट की गईं', 'impact.langs': 'भाषाएँ', 'impact.time': 'औसत समय',
-      'spec.label': 'नमूना — आपको यह मिलेगा', 'spec.to': 'विभाग', 'spec.where': 'कहाँ', 'spec.within': 'समय-सीमा', 'spec.sla': '12–24 घंटे',
-      'spec.foot': 'English + आपकी भाषा में · कॉपी, PDF या शेयर',
-      'how.title': 'तीन कदम', 'how.1t': 'अपनी भाषा में बोलिए', 'how.1': 'हिन्दी, मराठी, तमिल, बांग्ला समेत 10 भारतीय भाषाएँ और अंग्रेज़ी। लिखना भी चलेगा।',
-      'how.2t': 'सही विभाग', 'how.2': 'जाँची गई सूची से मिलान — असली पोर्टल, हेल्पलाइन और समय-सीमा। कोई अनुमान नहीं।',
-      'how.3t': 'पूरी शिकायत', 'how.3': 'औपचारिक पत्र, जो जानकारी छूटी है उसके सवाल, और आगे क्या करना है।',
-      'cov.title': 'किन मामलों में', 'cov.note': '16 श्रेणियाँ · हर लिंक आधिकारिक स्रोत से', 'cov.urgent': 'तुरंत',
-      'err.generic': 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें या लिखकर बताइए।', 'kind.portal': 'पोर्टल', 'kind.helpline': 'हेल्पलाइन', 'kind.fallback': 'आगे बढ़ाएँ',
+      'hero.title': 'बस बोल दीजिए। सही जगह हम बता देंगे।',
+      'hero.lead': 'जो परेशानी है, अपनी भाषा में वैसे ही बोलिए जैसे किसी दोस्त को बताते। हम बताएँगे कि ये किसका काम है, पूरी शिकायत लिखकर देंगे, और कहाँ जमा करनी है।',
+      'mic.idle': 'दबाइए और बोलिए', 'mic.rec': 'सुन रहे हैं… बोल चुके हों तो फिर दबाइए', 'mic.denied': 'माइक नहीं चल रहा — नीचे लिख दीजिए',
+      'type.summary': 'या लिख दीजिए', 'type.placeholder': 'जैसे: 3 दिन से हमारी गली में कचरा नहीं उठा, सेक्टर 12, नोएडा', 'type.send': 'आगे चलें',
+      'examples.label': 'जैसे',
+      'steps.upload': 'आवाज़ भेज रहे हैं', 'steps.transcribe': 'सुन रहे हैं', 'steps.route': 'देख रहे हैं ये किसका काम है', 'steps.draft': 'शिकायत लिख रहे हैं',
+      'common.cancel': 'रहने दें', 'urgent.title': 'पहले ये कीजिए',
+      'result.goesTo': 'ये शिकायत इनके पास जाएगी', 'result.listen': 'सुनिए', 'result.fallback': 'AI अभी नहीं चल रहा, इसलिए ये सीधा-सादा ढाँचा है। खाली जगहें खुद भर दीजिए।',
+      'result.where': 'शिकायत कहाँ करें', 'result.timeline': 'कितने दिन में', 'result.missing': 'ये बता दें तो शिकायत पूरी हो जाएगी', 'result.refine': 'जोड़ दीजिए',
+      'result.blanks': n => `${n} जगह खाली हैं — सीधे पत्र में ही भर दीजिए।`, 'result.noBlanks': 'पत्र तैयार है। कुछ बदलना हो तो सीधे पत्र में बदल दीजिए।',
+      'result.draft': 'आपकी शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई', 'result.print': 'PDF', 'result.share': 'शेयर करें', 'result.caseId': 'केस',
+      'result.facts': 'हमने क्या समझा', 'result.next': 'आगे क्या करें', 'result.again': 'एक और शिकायत',
+      'foot.note': 'आपकी आवाज़ 48 घंटे में मिटा दी जाती है। शिकायत हम खुद जमा नहीं करते — आपको सही जगह तक, पूरी तैयारी के साथ पहुँचाते हैं। आखिरी बात सरकारी पोर्टल और हेल्पलाइन की ही मानी जाएगी।',
+      'impact.cases': 'शिकायतें', 'impact.langs': 'भाषाएँ', 'impact.time': 'औसतन',
+      'spec.label': 'कुछ ऐसा मिलेगा', 'spec.to': 'किसके पास', 'spec.where': 'कहाँ', 'spec.within': 'कितने दिन में', 'spec.sla': '12–24 घंटे',
+      'spec.foot': 'English में भी, आपकी भाषा में भी · कॉपी करें, PDF बनाएँ या शेयर करें',
+      'how.title': 'कैसे काम करता है', 'how.1t': 'अपनी भाषा में बोलिए', 'how.1': 'हिंदी, मराठी, तमिल, बांग्ला समेत 10 भारतीय भाषाएँ, और English भी। लिखना हो तो वो भी चलेगा।',
+      'how.2t': 'सही दफ़्तर', 'how.2': 'हमारी जाँची हुई लिस्ट से — असली पोर्टल, हेल्पलाइन नंबर, और कितने दिन लगते हैं। कुछ भी अंदाज़े से नहीं।',
+      'how.3t': 'पूरी शिकायत', 'how.3': 'साफ़-सुथरा पत्र, जो बात छूट गई उसके सवाल, और आगे क्या करना है।',
+      'cov.title': 'किन चीज़ों की शिकायत', 'cov.note': '16 तरह की शिकायतें · हर लिंक सरकारी साइट से', 'cov.urgent': 'तुरंत',
+      'err.generic': 'कुछ गड़बड़ हो गई। एक बार फिर कोशिश कीजिए, या लिखकर बताइए।', 'kind.portal': 'पोर्टल', 'kind.helpline': 'हेल्पलाइन', 'kind.fallback': 'बात न बने तो',
     },
     en: {
-      'hero.title': 'Say it. It reaches the right desk.',
+      'hero.title': 'Just say it. We\'ll tell you where it goes.',
       'hero.lead': 'Describe your problem in your own language. We find the authority that actually handles it, write a complete complaint, and tell you exactly where and how to file it.',
       'mic.idle': 'Press to speak', 'mic.rec': 'Listening — press again when done', 'mic.denied': 'Microphone unavailable — type below',
       'type.summary': 'Or write', 'type.placeholder': 'e.g. Garbage has not been collected for 3 days in Sector 12, Noida', 'type.send': 'Continue',
@@ -63,17 +63,17 @@
     ['पानी', 'Water supply', 'Jal Board / PHED'],
     ['सड़क, गड्ढे', 'Roads & potholes', 'Municipal roads / PWD / NHAI'],
     ['बिजली, बिल', 'Electricity & bills', 'DISCOM → CGRF → Ombudsman'],
-    ['उपभोक्ता, रिफ़ंड', 'Consumer & refunds', 'National Consumer Helpline 1915'],
+    ['सामान, रिफ़ंड', 'Consumer & refunds', 'National Consumer Helpline 1915'],
     ['ऑनलाइन ठगी', 'Online fraud', 'Cyber helpline 1930', true],
     ['चोरी, FIR', 'Theft, FIR', 'Local police station', true],
-    ['छात्रवृत्ति', 'Scholarships', 'NSP nodal officers'],
+    ['स्कॉलरशिप', 'Scholarships', 'NSP nodal officers'],
     ['कॉलेज, हॉस्टल', 'College & hostel', 'Grievance cell → UGC / AICTE'],
-    ['रेल यात्रा', 'Train travel', 'Rail Madad 139'],
+    ['ट्रेन', 'Train travel', 'Rail Madad 139'],
     ['बैंक, UPI', 'Banks & UPI', 'Bank → RBI Ombudsman'],
     ['राशन', 'Ration / PDS', 'District Supply Officer'],
-    ['पेंशन, योजना', 'Pensions & schemes', 'Scheme helpline / PFMS'],
-    ['सूचना (RTI)', 'Information (RTI)', 'Public Information Officer'],
-    ['अन्य सरकारी', 'Any other department', 'CPGRAMS'],
+    ['पेंशन, सरकारी योजना', 'Pensions & schemes', 'Scheme helpline / PFMS'],
+    ['RTI से जानकारी', 'Information (RTI)', 'Public Information Officer'],
+    ['बाकी सरकारी दफ़्तर', 'Any other department', 'CPGRAMS'],
   ];
   function renderCoverage() {
     $('coverage').innerHTML = COVERAGE.map(([hi, en, who, urgent]) =>
@@ -214,7 +214,7 @@
     const blanks = (r.complaint_en.match(/\[[^\]\n]+\]/g) || []).length;
     $('blankHint').textContent = blanks ? t('result.blanks')(blanks) : t('result.noBlanks');
     $('blankHint').classList.remove('hidden');
-    $('ulTab').textContent = ({ hi: 'हिन्दी', mr: 'मराठी', ta: 'தமிழ்', te: 'తెలుగు', bn: 'বাংলা', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' })[r.language] || r.language;
+    $('ulTab').textContent = ({ hi: 'हिंदी', mr: 'मराठी', ta: 'தமிழ்', te: 'తెలుగు', bn: 'বাংলা', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' })[r.language] || r.language;
     $('ulTab').classList.toggle('hidden', !r.complaint_user_lang || r.language === 'en');
     document.querySelector('.tabs').classList.toggle('hidden', !r.complaint_user_lang || r.language === 'en');
     setTab(r.language !== 'en' && r.complaint_user_lang ? 'ul' : 'en');

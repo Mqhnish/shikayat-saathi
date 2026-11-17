@@ -62,7 +62,8 @@ Rules:
    - enclosures: documents/photos the person should attach (short phrases); empty if none apply.
 4. `summary_user_lang` is 2-3 short sentences in the person's own language telling them: who will handle this, what to do first, and what to keep ready. Plain words, no jargon.
 5. If the category is URGENT (cyber fraud, crime), put the emergency step FIRST in next_steps and set urgent=true.
-6. Output ONLY a JSON object with keys: category_id, language (ISO code of the person's language, one of hi,en,mr,ta,te,bn,gu,kn,ml,pa), title (<=8 words, English), facts (object of extracted facts, strings), missing_questions (array of strings in the person's language), letter (object as in rule 3), summary_user_lang (string), next_steps (array of 3-5 short strings in the person's language), urgent (boolean), confidence (0-1).
+6. Tone for everything in the person's language (summary_user_lang, missing_questions, next_steps): everyday spoken style, the way a helpful neighbour talks, short sentences, "aap". For Hindi use common Hindustani, not formal/Sanskritised words: "दफ़्तर" not "विभाग", "परेशानी" not "समस्या", "जमा करें" not "दर्ज करें", "लिस्ट" not "सूची"; English words people actually say are fine (app, portal, complaint number, OTP). Same idea for other languages.
+7. Output ONLY a JSON object with keys: category_id, language (ISO code of the person's language, one of hi,en,mr,ta,te,bn,gu,kn,ml,pa), title (<=8 words, English), facts (object of extracted facts, strings), missing_questions (array of strings in the person's language), letter (object as in rule 3), summary_user_lang (string), next_steps (array of 3-5 short strings in the person's language), urgent (boolean), confidence (0-1).
 """
 
 
@@ -150,7 +151,7 @@ def fallback_result(transcript: str, lang_hint: str | None, answers: dict[str, s
         "enclosures": [_tidy_doc(d) for d in docs],
     }
     summary = {
-        "hi": f"यह शिकायत {c['authority']} के पास जाएगी। पहले नीचे दिए गए चैनल का उपयोग करें और बताई गई जानकारी तैयार रखें।",
+        "hi": f"ये शिकायत {c['authority']} के पास जाएगी। नीचे दिया पहला तरीका आज़माइए, और बताई गई जानकारी पास रखिए।",
         "en": f"This complaint goes to: {c['authority']}. Use the first channel below and keep the listed details ready.",
     }.get(lang, f"This complaint goes to: {c['authority']}. Use the first channel below and keep the listed details ready.")
     return {
