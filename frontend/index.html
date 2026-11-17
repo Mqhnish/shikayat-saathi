@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Tiro+Devanagari+Hindi&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Serif+Devanagari:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,6 +23,8 @@
 
 <main id="app">
   <section id="capture" class="screen active">
+   <div class="hero">
+    <div class="hero-main">
     <h1 data-i18n="hero.title">बोलिए। शिकायत सही जगह पहुँचेगी।</h1>
     <p class="lead" data-i18n="hero.lead">अपनी भाषा में अपनी समस्या बताइए। हम बताएँगे कि यह किस विभाग का काम है, शिकायत पूरी लिखकर देंगे, और कहाँ दर्ज करनी है।</p>
 
@@ -48,6 +50,37 @@
       <button class="link" data-example="en1">Scholarship not credited</button>
       <button class="link" data-example="hi3">स्ट्रीट लाइट खराब</button>
     </p>
+    </div>
+
+    <aside class="specimen" aria-label="Sample result">
+      <div class="spec-head"><span class="label" data-i18n="spec.label">नमूना — आपको यह मिलेगा</span></div>
+      <p class="spec-said">“हमारे मोहल्ले में तीन दिन से कचरा नहीं उठा, सेक्टर 12, नोएडा…”</p>
+      <dl class="spec-facts">
+        <dt data-i18n="spec.to">विभाग</dt><dd>Municipal solid waste management — ward sanitary inspector</dd>
+        <dt data-i18n="spec.where">कहाँ</dt><dd>Swachhata app · Noida Authority helpline</dd>
+        <dt data-i18n="spec.within">समय-सीमा</dt><dd data-i18n="spec.sla">12–24 घंटे</dd>
+      </dl>
+      <div class="spec-letter">
+        <p><strong>Subject:</strong> Garbage not collected for three days — Sector 12, Noida</p>
+        <p>Respected Sir/Madam, I wish to report that household waste has not been collected in Sector 12, near the school, since 14 November. The heap is now blocking the lane and…</p>
+      </div>
+      <p class="spec-foot" data-i18n="spec.foot">English + आपकी भाषा में · कॉपी, PDF या शेयर</p>
+    </aside>
+   </div>
+
+    <section class="band" aria-labelledby="how-h">
+      <h2 id="how-h" class="band-title" data-i18n="how.title">तीन कदम</h2>
+      <ol class="how">
+        <li><span class="num">01</span><h3 data-i18n="how.1t">अपनी भाषा में बोलिए</h3><p data-i18n="how.1">हिन्दी, मराठी, तमिल, बांग्ला समेत 10 भारतीय भाषाएँ और अंग्रेज़ी। लिखना भी चलेगा।</p></li>
+        <li><span class="num">02</span><h3 data-i18n="how.2t">सही विभाग</h3><p data-i18n="how.2">जाँची गई सूची से मिलान — असली पोर्टल, हेल्पलाइन और समय-सीमा। कोई अनुमान नहीं।</p></li>
+        <li><span class="num">03</span><h3 data-i18n="how.3t">पूरी शिकायत</h3><p data-i18n="how.3">औपचारिक पत्र, जो जानकारी छूटी है उसके सवाल, और आगे क्या करना है।</p></li>
+      </ol>
+    </section>
+
+    <section class="band" aria-labelledby="cov-h">
+      <div class="band-row"><h2 id="cov-h" class="band-title" data-i18n="cov.title">किन मामलों में</h2><span class="muted small" data-i18n="cov.note">16 श्रेणियाँ · हर लिंक आधिकारिक स्रोत से</span></div>
+      <ol id="coverage" class="coverage"></ol>
+    </section>
   </section>
 
   <section id="working" class="screen">

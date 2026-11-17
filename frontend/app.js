@@ -18,6 +18,12 @@
       'result.facts': 'हमने जो समझा', 'result.next': 'अगले कदम', 'result.again': 'नई शिकायत',
       'foot.note': 'आपकी आवाज़ 48 घंटे में हट जाती है। हम कोई शिकायत दर्ज नहीं करते — हम आपको सही जगह, पूरी तैयारी के साथ पहुँचाते हैं। आधिकारिक पोर्टल/हेल्पलाइन ही अंतिम स्रोत हैं।',
       'impact.cases': 'शिकायतें रूट की गईं', 'impact.langs': 'भाषाएँ', 'impact.time': 'औसत समय',
+      'spec.label': 'नमूना — आपको यह मिलेगा', 'spec.to': 'विभाग', 'spec.where': 'कहाँ', 'spec.within': 'समय-सीमा', 'spec.sla': '12–24 घंटे',
+      'spec.foot': 'English + आपकी भाषा में · कॉपी, PDF या शेयर',
+      'how.title': 'तीन कदम', 'how.1t': 'अपनी भाषा में बोलिए', 'how.1': 'हिन्दी, मराठी, तमिल, बांग्ला समेत 10 भारतीय भाषाएँ और अंग्रेज़ी। लिखना भी चलेगा।',
+      'how.2t': 'सही विभाग', 'how.2': 'जाँची गई सूची से मिलान — असली पोर्टल, हेल्पलाइन और समय-सीमा। कोई अनुमान नहीं।',
+      'how.3t': 'पूरी शिकायत', 'how.3': 'औपचारिक पत्र, जो जानकारी छूटी है उसके सवाल, और आगे क्या करना है।',
+      'cov.title': 'किन मामलों में', 'cov.note': '16 श्रेणियाँ · हर लिंक आधिकारिक स्रोत से', 'cov.urgent': 'तुरंत',
       'err.generic': 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें या लिखकर बताइए।', 'kind.portal': 'पोर्टल', 'kind.helpline': 'हेल्पलाइन', 'kind.fallback': 'आगे बढ़ाएँ',
     },
     en: {
@@ -34,6 +40,12 @@
       'result.facts': 'What we understood', 'result.next': 'Next steps', 'result.again': 'New complaint',
       'foot.note': 'Your audio is deleted within 48 hours. We do not file anything for you — we get you to the right place, fully prepared. Official portals and helplines are the final word.',
       'impact.cases': 'complaints routed', 'impact.langs': 'languages', 'impact.time': 'median time',
+      'spec.label': 'Sample — what you get', 'spec.to': 'Authority', 'spec.where': 'File at', 'spec.within': 'Timeline', 'spec.sla': '12–24 hours',
+      'spec.foot': 'English + your language · copy, PDF or share',
+      'how.title': 'Three steps', 'how.1t': 'Speak your language', 'how.1': 'Hindi, Marathi, Tamil, Bengali and six more Indian languages, plus English. Typing works too.',
+      'how.2t': 'The right desk', 'how.2': 'Matched against a checked list of real portals, helplines and timelines. Nothing made up.',
+      'how.3t': 'A complete complaint', 'how.3': 'A formal letter, questions for anything missing, and what to do next.',
+      'cov.title': 'What it covers', 'cov.note': '16 categories · every link from an official source', 'cov.urgent': 'urgent',
       'err.generic': 'Something went wrong. Please try again or type your complaint.', 'kind.portal': 'Portal', 'kind.helpline': 'Helpline', 'kind.fallback': 'Escalate',
     },
   };
@@ -43,6 +55,28 @@
     en1: 'My NSP post-matric scholarship for 2025-26 shows approved by the state since September but the money is not credited to my bank account, application id NSP2025XXXX',
     hi3: 'राजीव चौक से मंदिर तक की सड़क पर एक हफ्ते से स्ट्रीट लाइट बंद है, रात में बहुत अंधेरा रहता है, खंभा नंबर 42',
   };
+  const COVERAGE = [
+    ['स्ट्रीट लाइट', 'Street lights', 'Municipal electrical dept.'],
+    ['कचरा', 'Garbage collection', 'Ward sanitary inspector'],
+    ['पानी', 'Water supply', 'Jal Board / PHED'],
+    ['सड़क, गड्ढे', 'Roads & potholes', 'Municipal roads / PWD / NHAI'],
+    ['बिजली, बिल', 'Electricity & bills', 'DISCOM → CGRF → Ombudsman'],
+    ['उपभोक्ता, रिफ़ंड', 'Consumer & refunds', 'National Consumer Helpline 1915'],
+    ['ऑनलाइन ठगी', 'Online fraud', 'Cyber helpline 1930', true],
+    ['चोरी, FIR', 'Theft, FIR', 'Local police station', true],
+    ['छात्रवृत्ति', 'Scholarships', 'NSP nodal officers'],
+    ['कॉलेज, हॉस्टल', 'College & hostel', 'Grievance cell → UGC / AICTE'],
+    ['रेल यात्रा', 'Train travel', 'Rail Madad 139'],
+    ['बैंक, UPI', 'Banks & UPI', 'Bank → RBI Ombudsman'],
+    ['राशन', 'Ration / PDS', 'District Supply Officer'],
+    ['पेंशन, योजना', 'Pensions & schemes', 'Scheme helpline / PFMS'],
+    ['सूचना (RTI)', 'Information (RTI)', 'Public Information Officer'],
+    ['अन्य सरकारी', 'Any other department', 'CPGRAMS'],
+  ];
+  function renderCoverage() {
+    $('coverage').innerHTML = COVERAGE.map(([hi, en, who, urgent]) =>
+      `<li><span class="cov-name">${uiLang === 'hi' ? hi : en}${urgent ? ` <span class="cov-urgent">${t('cov.urgent')}</span>` : ''}</span><span class="cov-who">${who}</span></li>`).join('');
+  }
   let uiLang = localStorage.getItem('ss.lang') || 'hi';
   const t = k => (I18N[uiLang][k] ?? I18N.en[k] ?? k);
 
@@ -52,6 +86,7 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('active', b.dataset.lang === uiLang));
     localStorage.setItem('ss.lang', uiLang);
+    renderCoverage();
   }
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { uiLang = b.dataset.lang; applyLang(); }));
   applyLang();

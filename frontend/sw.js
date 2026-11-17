@@ -1,6 +1,6 @@
 // Service worker: network-first for the app shell (so updates show immediately), cache as the offline fallback.
 // API calls are never cached.
-const CACHE = 'shikayat-shell-v2';
+const CACHE = 'shikayat-shell-v3';
 const SHELL = ['./', './index.html', './style.css', './app.js', './config.js', './manifest.json', './icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
