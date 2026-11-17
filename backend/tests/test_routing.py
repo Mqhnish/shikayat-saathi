@@ -94,7 +94,7 @@ def test_fallback_uses_answers_and_translation_and_invents_nothing():
     assert "location with landmark?" not in r["missing_questions"]
     assert "Photo" in t.split("Enclosures:")[1]
     no_tr = routing.enrich(routing.fallback_result("हमारे मोहल्ले में कचरा नहीं उठा", "hi"))["complaint_en"]
-    assert "In my own words (Hindi)" in no_tr
+    assert "In my own words (Hindi)" in no_tr and "Garbage not collected" in no_tr
 
 
 def test_legacy_complaint_en_still_accepted():

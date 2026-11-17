@@ -1,237 +1,283 @@
 {
-  "$comment": "Routing knowledge base: grievance categories → the authority that actually owns them in India, how to reach it, what a complete complaint must contain, and the statutory/expected timeline. Sources are official portals (links verified Nov 2026 by the team; re-verify before Demo Day). Keep entries short: the model reads this whole file. `addressee` is the role title for the letter's To block (no contact data); [brackets] are filled in by the person.",
+  "$comment": "Routing knowledge base: grievance categories → the authority that actually owns them in India, how to reach it, what a complete complaint must contain, and the official timeline where one exists. `label`, `note`, `timeline` and `authority` are shown to users and read by the model, so keep them short and plain. `addressee` is the role title for the letter's To block (no contact data); [brackets] are filled in by the person. `sources` and `check` are for the team only (never shown): `sources` lists the official pages each fact was checked against, `check` lists what still needs a click from an Indian network. Last full check: 17 Nov 2026 (see docs/KB-VERIFICATION.md). Where no national deadline exists, the timeline says so instead of guessing.",
+  "verified": "2026-11-17",
   "categories": [
     {
       "id": "municipal_streetlight",
       "name": "Street light not working / dark street",
+      "topic": "Street light not working",
       "keywords": ["street light", "streetlight", "light pole", "dark road", "बत्ती", "स्ट्रीट लाइट", "लाइट खराब"],
-      "authority": "Municipal corporation / Nagar Palika electrical department (ward office)",
-      "addressee": ["The Executive Engineer (Electrical)", "[Municipal Corporation / Nagar Palika], [Ward]"],
+      "authority": "Your municipal corporation / Nagar Palika (ward office). In some areas the electricity company maintains street lights instead.",
+      "addressee": ["The Junior / Assistant Engineer (Electrical)", "[Municipal Corporation / Nagar Palika], [Ward]"],
       "channels": [
-        { "type": "portal", "label": "Swachhata / municipal app or ward helpline", "url": "https://sbmurban.org/", "note": "Most cities: municipal app (e.g. MCGM 24x7, Sahaay, Jan Sunwai) or dial the ward office" },
-        { "type": "fallback", "label": "CPGRAMS (if municipal channel does not respond in 15 days)", "url": "https://pgportal.gov.in/" }
+        { "type": "portal", "label": "Your city's complaint app or ward office", "url": "", "note": "Examples: MyBMC 24x7 (Mumbai), Sahaaya 2.0 (Bengaluru), Jansunwai-Samadhan (Uttar Pradesh)" },
+        { "type": "fallback", "label": "CPGRAMS, if the city does not act", "url": "https://pgportal.gov.in/" }
       ],
       "required_details": ["exact location or nearest landmark", "pole number if visible", "since when", "your ward / area name"],
-      "timeline": "Municipal norm: 3–7 working days; escalate after 15",
-      "tier": "local"
+      "timeline": "No national deadline; your city's citizen charter sets it",
+      "tier": "local",
+      "sources": ["https://mbmc.gov.in/en/mbmc/pwd", "https://site.bbmp.gov.in/departmentwebsites/bbmpit/mobileapps.html", "https://www.jansunwai.up.nic.in/", "https://pgportal.gov.in/Home/Faq"]
     },
     {
       "id": "municipal_garbage",
       "name": "Garbage not collected / illegal dumping",
+      "topic": "Garbage not collected",
       "keywords": ["garbage", "waste", "kachra", "कचरा", "dump", "सफाई", "sweeper", "dustbin"],
       "authority": "Municipal solid waste management (ward sanitary inspector)",
       "addressee": ["The Sanitary Inspector", "Solid Waste Management Department, [Municipal Corporation / Nagar Palika]"],
       "channels": [
-        { "type": "portal", "label": "Swachhata app (Swachh Bharat Mission – Urban)", "url": "https://sbmurban.org/swachhata-app", "note": "Geo-tagged photo complaints; auto-routed to the ward" },
-        { "type": "helpline", "label": "Municipal helpline / 1533 in many cities", "url": "" }
+        { "type": "portal", "label": "Swachhata app (Swachh Bharat Mission – Urban)", "url": "https://sbmurban.org/", "note": "Install from your phone's app store; post a photo and the location, and it goes to your ward" },
+        { "type": "helpline", "label": "Your municipality's helpline (e.g. 1533 in New Delhi Municipal Council)", "url": "" }
       ],
       "required_details": ["location with landmark", "photo if possible", "how long uncollected", "whether it is near a school/hospital"],
-      "timeline": "Swachhata app SLA: 12–24 hours for missed collection",
-      "tier": "local"
+      "timeline": "Swachhata app: 12 hours for a missed garbage pickup, where your city uses the app",
+      "tier": "local",
+      "sources": ["https://sbmurban.org/storage/app/media/pdf/SBM%20ICT%20Coffee%20Table%20Book_A4.pdf", "https://www.swachh.city/assets/files/SwachhCityBook-v1.22-old.pdf", "https://ndmc.gov.in/departments/Departments/Health/DataHealthDepartment-19062023.pdf"],
+      "check": ["sbmurban.org/swachhata-app returns 404, so the channel now points at the SBM-U home page"]
     },
     {
       "id": "municipal_water",
       "name": "Water supply: no water, dirty water, leakage",
+      "topic": "Water supply problem",
       "keywords": ["water", "pani", "पानी", "supply", "tanker", "leak", "pipeline", "contaminated", "गंदा पानी"],
-      "authority": "Municipal water works / Jal Board / PHED (rural)",
+      "authority": "City water board / municipal water works; in villages, the Gram Panchayat water committee and the state PHED / rural water department",
       "addressee": ["The Assistant Engineer (Water Supply)", "[Jal Board / Water Works Department / PHED]"],
       "channels": [
-        { "type": "portal", "label": "City Jal Board / municipal portal (e.g. Delhi Jal Board 1916, BWSSB, HMWSSB)", "url": "", "note": "Rural: Gram Panchayat / Jal Jeevan Mission helpline 1800-11-6666 (toll-free)" },
+        { "type": "portal", "label": "Your city water board's complaint line or app", "url": "", "note": "Examples: Delhi Jal Board 1916 (toll-free), BWSSB (Bengaluru), HMWSSB (Hyderabad)" },
         { "type": "fallback", "label": "CPGRAMS", "url": "https://pgportal.gov.in/" }
       ],
       "required_details": ["area and street", "consumer/connection number if any", "nature: no supply / low pressure / dirty / leak", "duration"],
-      "timeline": "Leakage: 24–48 h; supply issues: 3–7 days",
-      "tier": "local"
+      "timeline": "No national deadline; your water board's citizen charter sets it",
+      "tier": "local",
+      "sources": ["https://delhijalboard.delhi.gov.in/jalboard/important-phone-numbers-complaints-redressal", "https://cms.bwssb.gov.in/module/complain/new_complaint.php", "https://jaljeevanmission.gov.in/sites/default/files/jjm_ebook/files/basic-html/page15.html"],
+      "check": ["Removed 1800-11-6666: it is a TB/hepatitis helpline, not Jal Jeevan Mission (https://www.nvhcp.mohfw.gov.in/)"]
     },
     {
       "id": "roads_potholes",
       "name": "Potholes / broken road / open manhole",
+      "topic": "Damaged road / open manhole",
       "keywords": ["pothole", "road", "sadak", "सड़क", "gaddha", "गड्ढा", "manhole", "drain cover", "footpath"],
-      "authority": "Municipal roads department (city roads) or PWD / NHAI (state and national highways)",
-      "addressee": ["The Executive Engineer (Roads)", "[Municipal Corporation / PWD], [City]"],
+      "authority": "Whoever owns the road: the municipal roads department for city roads, the state PWD for state roads, NHAI for national highways. An open manhole belongs to the sewer / drainage department.",
+      "addressee": ["The Executive Engineer (Roads) / NHAI Project Director", "[Municipal Corporation / PWD / NHAI], [City or highway stretch]"],
       "channels": [
-        { "type": "portal", "label": "Municipal app / ward office; NHAI 1033 for national highways", "url": "", "note": "Open manholes are a safety hazard — mention it explicitly for priority" },
+        { "type": "portal", "label": "Your city's complaint app or ward office", "url": "", "note": "An open manhole is a safety hazard: say so clearly" },
+        { "type": "helpline", "label": "NHAI 1033, national highways only (free, 24x7)", "url": "https://rajmargyatra.nhai.gov.in/" },
         { "type": "fallback", "label": "CPGRAMS", "url": "https://pgportal.gov.in/" }
       ],
       "required_details": ["exact stretch between two landmarks", "size / danger (accident risk)", "photo", "since when"],
-      "timeline": "Hazards: 24–72 h; resurfacing: weeks",
-      "tier": "local"
+      "timeline": "No national deadline; the road owner's citizen charter sets it",
+      "tier": "local",
+      "sources": ["https://nhai.gov.in/nhai/sites/default/files/2024-08/English_Version_Updated_Citizen_Charter-2024.pdf", "https://rajmargyatra.nhai.gov.in/"]
     },
     {
       "id": "electricity",
       "name": "Power cut, wrong electricity bill, meter issue",
+      "topic": "Electricity supply or billing problem",
       "keywords": ["electricity", "bijli", "बिजली", "power cut", "bill", "meter", "transformer", "outage", "discom"],
-      "authority": "Your DISCOM (electricity distribution company) consumer grievance cell; then the Consumer Grievance Redressal Forum (CGRF); then the Electricity Ombudsman",
-      "addressee": ["The Assistant Engineer, Consumer Grievance Cell", "[Name of your DISCOM], [Sub-division]"],
+      "authority": "Your DISCOM (electricity distribution company) grievance cell; then the Consumer Grievance Redressal Forum (CGRF); then the Electricity Ombudsman",
+      "addressee": ["The Grievance Redressal Officer", "[Name of your DISCOM], [Sub-division]"],
       "channels": [
-        { "type": "helpline", "label": "DISCOM helpline 1912 (national electricity complaint number)", "url": "" },
-        { "type": "portal", "label": "DISCOM website / app complaint with consumer number", "url": "" },
-        { "type": "fallback", "label": "CGRF of your DISCOM, then Electricity Ombudsman", "url": "" }
+        { "type": "helpline", "label": "1912 electricity complaint number", "url": "", "note": "Routed to your DISCOM; if it does not connect, use the number on your bill" },
+        { "type": "portal", "label": "DISCOM website or app, with your consumer number", "url": "" },
+        { "type": "fallback", "label": "CGRF of your DISCOM, then the Electricity Ombudsman", "url": "" }
       ],
       "required_details": ["consumer / account number", "address", "meter number for billing issues", "dates and bill amount", "outage duration"],
-      "timeline": "Supply restoration: hours; billing disputes: 15–30 days at DISCOM, then CGRF",
-      "tier": "local"
+      "timeline": "CGRF must decide within 30 days, at most 45 (Electricity Rights of Consumers Rules 2020). Restoration times are set by your state.",
+      "tier": "local",
+      "sources": ["https://www.powermin.gov.in/static/uploads/2025/07/c24f6da0d598adc855087195fd462e4d.pdf", "https://www.ipds.gov.in/webappdocs/Whats_New_Files/1912_Meeting_04_Jul_17.pdf"]
     },
     {
       "id": "consumer",
       "name": "Defective product, refund not given, service deficiency, online shopping fraud",
+      "topic": "Defective product or refund not given",
       "keywords": ["refund", "product", "defective", "warranty", "seller", "online order", "flipkart", "amazon", "delivery", "overcharged", "mrp", "service centre", "cheated"],
-      "authority": "National Consumer Helpline (first), then District Consumer Disputes Redressal Commission (e-Daakhil)",
+      "authority": "The seller's grievance officer and the National Consumer Helpline first; if unresolved, a case at the Consumer Commission (filed online on e-Jagriti)",
       "addressee": ["The Grievance Officer", "[Seller / company name]"],
       "channels": [
-        { "type": "helpline", "label": "National Consumer Helpline 1915 (toll-free) / NCH app / consumerhelpline.gov.in", "url": "https://consumerhelpline.gov.in/" },
-        { "type": "portal", "label": "e-Daakhil — file a consumer case online (fees from ₹0 for claims up to ₹5 lakh)", "url": "https://edaakhil.nic.in/" }
+        { "type": "helpline", "label": "National Consumer Helpline 1915 (toll-free, 8 am–8 pm) / NCH app", "url": "https://consumerhelpline.gov.in/" },
+        { "type": "portal", "label": "e-Jagriti: file a consumer case online (no fee if you paid up to ₹5 lakh)", "url": "https://e-jagriti.gov.in/" }
       ],
       "required_details": ["seller / company name", "order or invoice number and date", "amount paid", "what went wrong and what you asked for", "proof: invoice, screenshots, chats"],
-      "timeline": "NCH: company must respond in ~15 days; Commission: within 2 years of the cause",
-      "tier": "central"
+      "timeline": "NCH expects a company reply within 30 days. A Consumer Commission case must be filed within 2 years.",
+      "tier": "central",
+      "sources": ["https://consumeraffairs.gov.in/index.php/pages/nch", "https://www.consumerhelpline.gov.in/public/convergenceprogram", "https://consumeraffairs.gov.in/pages/consumer-protection-unit", "https://consumeraffairs.gov.in/public/upload/files/CDRC%20Amendment%20Rules%202023-1_1732707073.pdf", "https://www.indiacode.nic.in/bitstream/123456789/15256/5/A2019-35.pdf"],
+      "check": ["e-Daakhil replaced by e-Jagriti; e-jagriti.gov.in did not load from outside India"]
     },
     {
       "id": "cybercrime",
       "name": "Online fraud, UPI/OTP scam, hacked account, harassment online",
+      "topic": "Online financial fraud",
       "keywords": ["upi", "otp", "scam", "fraud", "hacked", "phishing", "sextortion", "fake call", "money deducted", "cyber", "instagram", "whatsapp hack", "loan app"],
-      "authority": "National Cyber Crime Reporting Portal / Cyber Crime Helpline 1930 (financial fraud, within the 'golden hour'), and your bank's fraud desk",
+      "authority": "National Cyber Crime Reporting Portal and helpline 1930; your state police investigate. Tell your bank at once too.",
       "addressee": ["The Officer-in-Charge", "Cyber Crime Cell, [District / City] Police"],
       "channels": [
-        { "type": "helpline", "label": "Call 1930 immediately for financial fraud (freezes the money trail)", "url": "" },
-        { "type": "portal", "label": "cybercrime.gov.in — report online", "url": "https://cybercrime.gov.in/" },
-        { "type": "helpline", "label": "Your bank's 24x7 fraud number (also block the card/UPI)", "url": "" }
+        { "type": "helpline", "label": "Call 1930 right away for money lost to fraud (toll-free)", "url": "", "note": "The sooner you call, the better the chance the money can be held; recovery is not guaranteed" },
+        { "type": "portal", "label": "cybercrime.gov.in: report online", "url": "https://cybercrime.gov.in/" },
+        { "type": "helpline", "label": "Your bank's 24x7 fraud number (also block the card / UPI)", "url": "" }
       ],
       "required_details": ["date and time of the transaction", "amount and UPI/transaction ID", "sender and receiver details", "phone numbers / links / screenshots", "bank and account last 4 digits"],
-      "timeline": "Report within hours; 1930 works best inside 24 hours",
+      "timeline": "Report immediately. There is no fixed resolution deadline.",
       "tier": "central",
-      "urgent": true
+      "urgent": true,
+      "sources": ["https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674", "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2290377", "https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=11040"],
+      "check": ["cybercrime.gov.in timed out from outside India"]
     },
     {
       "id": "police",
       "name": "Theft, assault, threat, lost item, missing person — needs an FIR or NCR",
+      "topic": "Complaint to police",
       "keywords": ["theft", "stolen", "chori", "चोरी", "assault", "beaten", "threat", "fir", "police", "missing", "lost phone", "harassment", "eve teasing"],
-      "authority": "Local police station (FIR for cognizable offences; NCR/e-complaint for lost items). Refusal to register an FIR can be escalated to the SP/DCP or a Magistrate under BNSS s.173(4)",
+      "authority": "The officer in charge of your local police station. A lost-item report is not an FIR. If the station refuses an FIR, write to the Superintendent of Police, then approach a Magistrate (BNSS sections 173(4) and 175(3)).",
       "addressee": ["The Station House Officer", "[Police station], [District]"],
       "channels": [
-        { "type": "helpline", "label": "112 (emergency)", "url": "" },
-        { "type": "portal", "label": "State police e-FIR / lost-article report portal (e.g. Delhi, Maharashtra, Karnataka, UP citizen portals)", "url": "" }
+        { "type": "helpline", "label": "112: emergency (toll-free)", "url": "" },
+        { "type": "portal", "label": "Your state police citizen portal (e-FIR, complaint or lost-item report)", "url": "https://digitalpolice.gov.in/", "note": "What you can file online depends on the state and the offence" }
       ],
       "required_details": ["what happened, where, when", "description of accused / item (IMEI for phones)", "witnesses", "injuries / medical report if any"],
-      "timeline": "FIR must be registered immediately for cognizable offences; lost-article e-reports are instant",
+      "timeline": "A cognizable offence must be registered as an FIR; for some offences police may first inquire for up to 14 days (BNSS s.173(3))",
       "tier": "state",
-      "urgent": true
+      "urgent": true,
+      "sources": ["https://www.ncrb.mha.gov.in/uploads/SankalanPortal/ChaptersBNSS.html", "https://www.mha.gov.in/emergency-response-support-system-erss", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1913898"]
     },
     {
       "id": "scholarship",
       "name": "Scholarship not credited / NSP application stuck",
-      "keywords": ["scholarship", "nsp", "छात्रवृत्ति", "stipend", "post matric", "pre matric", "dbt", "not credited", "institute verification"],
-      "authority": "Institute nodal officer (verification) → District/State nodal officer → National Scholarship Portal helpdesk",
+      "topic": "Scholarship not received",
+      "keywords": ["scholarship", "nsp", "छात्रवृत्ति", "स्कॉलरशिप", "stipend", "post matric", "pre matric", "dbt", "not credited", "institute verification"],
+      "authority": "Your institute's nodal officer for verification; the scheme's Grievance Redressal Officer for scheme problems; the NSP helpdesk for portal problems",
       "addressee": ["The Institute Nodal Officer (Scholarships)", "[Institute name], [City]"],
       "channels": [
-        { "type": "helpline", "label": "NSP helpdesk 0120-6619540, helpdesk@nsp.gov.in", "url": "https://scholarships.gov.in/" },
-        { "type": "portal", "label": "Check PFMS / DBT status with application ID; Aadhaar-bank seeding at your bank", "url": "https://pfms.nic.in/" },
-        { "type": "fallback", "label": "CPGRAMS → Ministry of Education / Social Justice", "url": "https://pgportal.gov.in/" }
+        { "type": "portal", "label": "National Scholarship Portal: status, grievance, scheme officers", "url": "https://scholarships.gov.in/", "note": "NSP helpdesk: 0120-6619540, helpdesk@nsp.gov.in" },
+        { "type": "portal", "label": "PFMS: track the payment with your application ID", "url": "https://pfms.gov.in/" },
+        { "type": "fallback", "label": "CPGRAMS: choose the ministry or state that runs your scheme", "url": "https://pgportal.gov.in/" }
       ],
       "required_details": ["NSP application ID", "scheme name and academic year", "institute name", "current status shown on NSP", "bank account seeded with Aadhaar?"],
-      "timeline": "Verification stages have published cut-offs each year; DBT takes 1–3 months after state approval",
-      "tier": "central"
+      "timeline": "Each scheme publishes its verification dates every year; there is no fixed payment deadline",
+      "tier": "central",
+      "sources": ["https://scholarships.gov.in/Officers", "https://scholarships.gov.in/public/schemeguidelines/pfmshelpdesk", "https://pfms.gov.in/SitePages/DBT_StatusTracker.aspx"],
+      "check": ["PFMS moved from pfms.nic.in to pfms.gov.in; did not load from outside India"]
     },
     {
       "id": "college_campus",
       "name": "College / hostel issue: fees, mess, harassment, exam results, ragging",
+      "topic": "Grievance at college / hostel",
       "keywords": ["hostel", "mess", "college", "university", "warden", "ragging", "exam", "result", "revaluation", "fees refund", "professor", "internship"],
-      "authority": "Institute grievance cell / anti-ragging committee first; then the regulator: UGC e-Samadhan (universities), AICTE grievance portal (technical colleges), National Anti-Ragging Helpline 1800-180-5522",
-      "addressee": ["The Chairperson, Grievance Redressal Committee", "[Institute name], [City]"],
+      "authority": "Your institute's Student Grievance Redressal Committee (SGRC) first, then the university Ombudsperson or the regulator (UGC e-Samadhaan, AICTE). Ragging: anti-ragging committee and the national helpline.",
+      "addressee": ["The Chairperson, Student Grievance Redressal Committee", "[Institute name], [City]"],
       "channels": [
-        { "type": "portal", "label": "UGC e-Samadhan", "url": "https://samadhaan.ugc.ac.in/" },
-        { "type": "portal", "label": "AICTE grievance portal", "url": "https://grievance.aicte-india.org/" },
-        { "type": "helpline", "label": "Anti-ragging helpline 1800-180-5522 (24x7) — ragging is a criminal offence", "url": "https://www.antiragging.in/" }
+        { "type": "portal", "label": "UGC e-Samadhaan", "url": "https://samadhaan.ugc.ac.in/" },
+        { "type": "portal", "label": "AICTE grievance portal (technical colleges)", "url": "https://grievance.aicte-india.org/" },
+        { "type": "helpline", "label": "Anti-ragging helpline 1800-180-5522 (toll-free, 24x7)", "url": "https://www.antiragging.in/" }
       ],
       "required_details": ["institute and course", "what happened and dates", "whom you already approached (warden / HoD / grievance cell) and their response", "documents: receipts, notices, emails"],
-      "timeline": "Institute: 15 days; UGC/AICTE: 30–60 days",
-      "tier": "central"
+      "timeline": "SGRC: about 15 days. UGC Ombudsperson: aims to settle appeals within 30 days.",
+      "tier": "central",
+      "sources": ["https://www.ugc.gov.in/e-book/UGC_Regulation/files/basic-html/page1004.html", "https://www.ugc.gov.in/e-book/UGC_Regulation/files/basic-html/page1005.html", "https://aicte.gov.in/sites/default/files/APH%20Final.pdf", "https://www.antiragging.in/"],
+      "check": ["grievance.aicte-india.org did not load from anywhere; confirm it or replace with the AICTE page that links the grievance form"]
     },
     {
       "id": "railways",
       "name": "Train: cleanliness, security, food, refund (TDR), delay",
+      "topic": "Problem during train travel",
       "keywords": ["train", "railway", "irctc", "coach", "tdr", "refund ticket", "rpf", "berth", "food in train", "ट्रेन", "रेल"],
-      "authority": "Indian Railways — Rail Madad (all grievances), RPF for security",
-      "addressee": ["The Divisional Railway Manager", "[Division], Indian Railways"],
+      "authority": "Indian Railways: Rail Madad for complaints and help on a journey (including security); IRCTC for e-ticket refunds (TDR)",
+      "addressee": ["The Additional Divisional Railway Manager (Public Grievances)", "[Division], Indian Railways"],
       "channels": [
-        { "type": "helpline", "label": "Rail Madad 139 / app / railmadad.indianrailways.gov.in (works live while on the train)", "url": "https://railmadad.indianrailways.gov.in/" },
-        { "type": "portal", "label": "IRCTC TDR for ticket refunds", "url": "https://www.irctc.co.in/" }
+        { "type": "helpline", "label": "Rail Madad: 139, app or website (works while you are on the train)", "url": "https://railmadad.indianrailways.gov.in/" },
+        { "type": "portal", "label": "IRCTC: file a TDR for an e-ticket refund", "url": "https://www.irctc.co.in/", "note": "Each refund reason has its own deadline for filing" }
       ],
       "required_details": ["PNR number", "train number and date", "coach and berth", "station / location on the route", "photo if possible"],
-      "timeline": "Live complaints are often actioned within the journey; refunds: up to 90 days",
-      "tier": "central"
+      "timeline": "No fixed deadline; refunds depend on the zonal railway",
+      "tier": "central",
+      "sources": ["https://railmadad.indianrailways.gov.in/", "https://contents.irctc.co.in/en/eticketCancel.html", "https://cr.indianrailways.gov.in/connect/grievances/preview/960"],
+      "check": ["139 toll-free status unconfirmed, so the label no longer calls it free"]
     },
     {
       "id": "banking",
       "name": "Bank / UPI app complaint: wrong debit, failed transaction not reversed, loan harassment",
+      "topic": "Bank / UPI transaction problem",
       "keywords": ["bank", "atm", "failed transaction", "not reversed", "charges", "loan", "recovery agent", "emi", "credit card", "neft", "bank manager"],
-      "authority": "Bank's internal grievance cell (first, 30 days) → RBI Integrated Ombudsman (CMS portal)",
+      "authority": "Your bank (or UPI app) first; then the RBI Integrated Ombudsman",
       "addressee": ["The Grievance Redressal Officer", "[Bank name], [Branch]"],
       "channels": [
-        { "type": "portal", "label": "Your bank's grievance form / customer care (get a complaint number)", "url": "" },
-        { "type": "portal", "label": "RBI Complaint Management System (after 30 days or if unsatisfied)", "url": "https://cms.rbi.org.in/" },
-        { "type": "helpline", "label": "RBI contact centre 14448", "url": "" }
+        { "type": "portal", "label": "Your bank's grievance form or customer care (get a complaint number)", "url": "", "note": "For UPI, you can also raise it under 'UPI Help' in your UPI app" },
+        { "type": "portal", "label": "RBI Ombudsman (Complaint Management System)", "url": "https://cms.rbi.org.in/", "note": "Use this if the bank does not reply in 30 days or you are unhappy with its reply" },
+        { "type": "helpline", "label": "RBI 14448: guidance and status only (toll-free)", "url": "" }
       ],
       "required_details": ["account / card last 4 digits", "transaction ID, date, amount", "bank's complaint reference number", "what the bank replied"],
-      "timeline": "Failed-transaction auto-reversal: T+1 to T+5 days (RBI TAT), compensation ₹100/day after; Ombudsman after 30 days",
-      "tier": "central"
+      "timeline": "Failed UPI credit: reversal by T+1 day; ATM cash not given: T+5; after that ₹100 a day compensation. RBI Ombudsman: after 30 days, within 90 days of the bank's last reply.",
+      "tier": "central",
+      "sources": ["https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=11693&Mode=0&fn=9", "https://rbi.org.in/commonman/English/Scripts/FAQs.aspx?Id=3407", "https://www.npci.org.in/uploads/UPI_Help_Brand_Guidelines_86c8c28922.pdf"],
+      "check": ["cms.rbi.org.in timed out from outside India"]
     },
     {
       "id": "ration_pds",
       "name": "Ration card / PDS: ration not given, shop closed, card not issued",
+      "topic": "Ration not given",
       "keywords": ["ration", "राशन", "pds", "fair price shop", "ration card", "wheat", "rice", "dealer", "one nation one ration"],
-      "authority": "District Supply Officer / Food & Civil Supplies department; state PDS helpline",
-      "addressee": ["The District Supply Officer", "Food & Civil Supplies Department, [District]"],
+      "authority": "Your state's Food & Civil Supplies department: the district supply officer or the District Grievance Redressal Officer under the National Food Security Act",
+      "addressee": ["The District Grievance Redressal Officer (Food & Civil Supplies)", "[District], [State]"],
       "channels": [
-        { "type": "helpline", "label": "State PDS toll-free (1967 in most states / 1800-11-0001)", "url": "https://nfsa.gov.in/" },
-        { "type": "portal", "label": "State food department online grievance (NFSA portal links to each state)", "url": "https://nfsa.gov.in/portal/State_UT_Portals" }
+        { "type": "helpline", "label": "State PDS helpline 1967 (toll-free, in most states)", "url": "" },
+        { "type": "portal", "label": "Your state's food department website (list on NFSA)", "url": "https://nfsa.gov.in/portal/State_UT_Portals" }
       ],
       "required_details": ["ration card number", "fair price shop name/number", "what was denied and when", "receipt or e-PoS slip if given"],
-      "timeline": "Dealer-level: days; card issuance: 30 days",
-      "tier": "state"
+      "timeline": "A new ration card should be issued within one month of applying (TPDS Control Order)",
+      "tier": "state",
+      "sources": ["https://nfsa.gov.in/portal/about_nfsa", "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=192116", "https://dfpd.gov.in/WriteReadData/OrderUploadDocuments/aad14bdc-ac0f-49f9-8294-9b1343b2f8e2_1_276_1_Annex-II.pdf"],
+      "check": ["Removed 1800-11-0001: it is the PM Jan Dhan Yojana line", "nfsa.gov.in timed out from outside India"]
     },
     {
       "id": "pension_welfare",
       "name": "Pension / welfare scheme benefit not received (PM-Kisan, old-age pension, widow pension)",
+      "topic": "Pension / scheme benefit not received",
       "keywords": ["pension", "पेंशन", "pm kisan", "kisan samman", "old age", "widow", "disability pension", "benefit", "dbt not received", "installment"],
-      "authority": "Scheme's own helpline / district social welfare office; PFMS for DBT status",
-      "addressee": ["The District Social Welfare Officer", "[District]"],
+      "authority": "The department that runs the scheme: the district or block welfare officer for old-age, widow and disability pensions; the state agriculture department's nodal officer for PM-KISAN",
+      "addressee": ["The District Social Welfare Officer / PM-KISAN State Nodal Officer", "[Department], [District / State]"],
       "channels": [
-        { "type": "helpline", "label": "PM-KISAN helpline 155261 / 011-24300606", "url": "https://pmkisan.gov.in/" },
-        { "type": "portal", "label": "State social welfare / pension portal; check PFMS DBT status", "url": "https://pfms.nic.in/" },
-        { "type": "fallback", "label": "CPGRAMS", "url": "https://pgportal.gov.in/" }
+        { "type": "portal", "label": "PM-KISAN: status and helpdesk", "url": "https://pmkisan.gov.in/" },
+        { "type": "portal", "label": "PFMS: track a payment (status only, not a complaint)", "url": "https://pfms.gov.in/" },
+        { "type": "fallback", "label": "CPGRAMS: choose the department that runs your scheme", "url": "https://pgportal.gov.in/" }
       ],
       "required_details": ["scheme name", "registration / beneficiary ID", "Aadhaar-bank seeding status", "last payment received date"],
-      "timeline": "Status checks instant; corrections 2–6 weeks",
-      "tier": "state"
+      "timeline": "No common deadline; each scheme sets its own",
+      "tier": "state",
+      "sources": ["https://www.dord.gov.in/static/uploads/2024/07/1ff5b85d83a44d7b22cda3b40547ed4c.pdf", "https://www.pmkisan.gov.in/Contacts.aspx", "https://www.dot.gov.in/static/uploads/2026/02/de6917d2e6cf4406166a0e5c5c26a21d.pdf", "https://pfms.gov.in/"],
+      "check": ["Removed 155261 (remapped to Bharat Vistaar on 13 Feb 2026) and 011-24300606 (current operation unconfirmed)", "pmkisan.gov.in timed out from outside India"]
     },
     {
       "id": "rti",
       "name": "Need information from a government office (RTI)",
+      "topic": "Request for information under the RTI Act",
       "keywords": ["rti", "information", "सूचना", "file status", "why rejected", "copy of", "records", "tender", "inspection"],
-      "authority": "Public Information Officer (PIO) of that department under the RTI Act 2005 (₹10 fee; 30-day reply; first appeal in-house; second appeal to Information Commission)",
+      "authority": "The Public Information Officer (PIO) of that office, under the RTI Act 2005. First appeal inside the department; second appeal to the Information Commission.",
       "addressee": ["The Public Information Officer", "[Department / office name], [Address]"],
       "channels": [
-        { "type": "portal", "label": "RTI Online (central ministries and many states)", "url": "https://rtionline.gov.in/" },
-        { "type": "portal", "label": "State RTI portals / paper application to the PIO with ₹10 IPO", "url": "" }
+        { "type": "portal", "label": "RTI Online: central government offices only (₹10, free for BPL)", "url": "https://rtionline.gov.in/" },
+        { "type": "portal", "label": "State offices: your state's RTI portal or a paper application to the PIO", "url": "", "note": "Fee and payment method differ by state" }
       ],
-      "required_details": ["department / office", "exact information sought (specific, dated)", "no reasons needed", "applicant address for reply"],
-      "timeline": "30 days (48 hours if life/liberty)",
-      "tier": "central"
+      "required_details": ["department / office", "exact information sought (specific, dated)", "applicant address for reply"],
+      "timeline": "Reply within 30 days; 48 hours if it concerns someone's life or liberty",
+      "tier": "central",
+      "sources": ["https://rtionline.gov.in/", "https://dopt.gov.in/sites/default/files/FAQ_RTI_2012%20%281%29.pdf", "https://www.indiacode.nic.in/bitstream/123456789/18971/1/rti_act%2C_2005_%28amended%29-english_version_22_pages.pdf"]
     },
     {
       "id": "general_cpgrams",
       "name": "Any other central or state government department",
+      "topic": "Grievance against a government office",
       "keywords": ["government", "department", "office", "sarkari", "सरकारी", "babu", "bribe", "delay", "certificate", "passport", "aadhaar", "pan", "voter id"],
-      "authority": "CPGRAMS (Centralised Public Grievance Redress and Monitoring System) — routes to the right ministry / state department; Aadhaar: UIDAI 1947; Passport: 1800-258-1800; PAN: 1800-180-1961",
+      "authority": "CPGRAMS sends your grievance to the right ministry or state department (court cases and RTI requests are not taken). Aadhaar: UIDAI 1947. Passport: 1800-258-1800.",
       "addressee": ["The Grievance Officer", "[Department / office name], [City]"],
       "channels": [
-        { "type": "portal", "label": "CPGRAMS — pgportal.gov.in (30-day resolution norm, escalation and appeal built in)", "url": "https://pgportal.gov.in/" },
-        { "type": "helpline", "label": "Bribery / corruption: Central Vigilance Commission or state ACB; 1064 in some states", "url": "https://cvc.gov.in/" }
+        { "type": "portal", "label": "CPGRAMS (pgportal.gov.in): 21-day norm, appeal within 30 days of the reply", "url": "https://pgportal.gov.in/" },
+        { "type": "helpline", "label": "Aadhaar: UIDAI 1947 (toll-free) or online grievance", "url": "https://uidai.gov.in/en/grievance-feedback" },
+        { "type": "helpline", "label": "Bribery: Central Vigilance Commission (central staff) or your state anti-corruption bureau", "url": "https://cvc.gov.in/" }
       ],
       "required_details": ["department and office location", "application / reference number", "dates", "what you expected and what happened"],
-      "timeline": "CPGRAMS: 30 days; appeal after disposal",
-      "tier": "central"
+      "timeline": "CPGRAMS: 21 days, or a reply explaining the delay",
+      "tier": "central",
+      "sources": ["https://pgportal.gov.in/Home/Faq", "https://www.darpg.gov.in/static/uploads/2025/11/cc18aa7740f075a249f38bd250b8651c.pdf", "https://uidai.gov.in/en/grievance-feedback", "https://www.passportindia.gov.in/psp/ContactUs"],
+      "check": ["Removed PAN 1800-180-1961: it is the Income Tax Aaykar Sampark Kendra, not a confirmed PAN line", "cvc.gov.in timed out from outside India"]
     }
   ],
   "languages": {

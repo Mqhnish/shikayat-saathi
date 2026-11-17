@@ -18,7 +18,7 @@
 ## Development process
 
 1. **Problem research (1 day).** Collected the actual channels for 16 categories from official portals (CPGRAMS,
-   cybercrime.gov.in, consumerhelpline.gov.in, e-Daakhil, Swachhata, Rail Madad, RBI CMS, UGC e-Samadhan, NSP, NFSA,
+   cybercrime.gov.in, consumerhelpline.gov.in, e-Jagriti, Swachhata, Rail Madad, RBI CMS, UGC e-Samadhan, NSP, NFSA,
    PM-Kisan, RTI Online…) into `backend/app/knowledge/authorities.json` with required details and timelines.
 2. **Backend first, testable offline.** Routing, prompt, strict JSON validation, keyword fallback and handlers were
    written as plain functions with `pytest` (11 tests, no AWS needed) and a local mock server that mirrors the API.

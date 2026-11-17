@@ -123,7 +123,7 @@ def _tidy_doc(d: str) -> str:
 
 
 def _short_name(c: dict[str, Any]) -> str:
-    return re.split(r" / |: ", c["name"])[0].strip()
+    return c.get("topic") or re.split(r" / |: ", c["name"])[0].strip()
 
 
 def fallback_result(transcript: str, lang_hint: str | None, answers: dict[str, str] | None = None,
@@ -141,7 +141,7 @@ def fallback_result(transcript: str, lang_hint: str | None, answers: dict[str, s
         para1 = f"I am writing to report the following problem: {said.rstrip('.')}."
     else:
         lang_name = knowledge()["languages"].get(lang, lang)
-        para1 = (f"I am writing to report a problem concerning {_short_name(c).lower()}. "
+        para1 = (f"I am writing about the following matter: {_short_name(c)}. "
                  f"In my own words ({lang_name}): \u201c{transcript.strip()}\u201d")
     letter = {
         "subject": f"{_short_name(c)}: request for action",
