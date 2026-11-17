@@ -1,11 +1,12 @@
 {
-  "$comment": "Routing knowledge base: grievance categories → the authority that actually owns them in India, how to reach it, what a complete complaint must contain, and the statutory/expected timeline. Sources are official portals (links verified Nov 2026 by the team; re-verify before Demo Day). Keep entries short: the model reads this whole file.",
+  "$comment": "Routing knowledge base: grievance categories → the authority that actually owns them in India, how to reach it, what a complete complaint must contain, and the statutory/expected timeline. Sources are official portals (links verified Nov 2026 by the team; re-verify before Demo Day). Keep entries short: the model reads this whole file. `addressee` is the role title for the letter's To block (no contact data); [brackets] are filled in by the person.",
   "categories": [
     {
       "id": "municipal_streetlight",
       "name": "Street light not working / dark street",
       "keywords": ["street light", "streetlight", "light pole", "dark road", "बत्ती", "स्ट्रीट लाइट", "लाइट खराब"],
       "authority": "Municipal corporation / Nagar Palika electrical department (ward office)",
+      "addressee": ["The Executive Engineer (Electrical)", "[Municipal Corporation / Nagar Palika], [Ward]"],
       "channels": [
         { "type": "portal", "label": "Swachhata / municipal app or ward helpline", "url": "https://sbmurban.org/", "note": "Most cities: municipal app (e.g. MCGM 24x7, Sahaay, Jan Sunwai) or dial the ward office" },
         { "type": "fallback", "label": "CPGRAMS (if municipal channel does not respond in 15 days)", "url": "https://pgportal.gov.in/" }
@@ -19,6 +20,7 @@
       "name": "Garbage not collected / illegal dumping",
       "keywords": ["garbage", "waste", "kachra", "कचरा", "dump", "सफाई", "sweeper", "dustbin"],
       "authority": "Municipal solid waste management (ward sanitary inspector)",
+      "addressee": ["The Sanitary Inspector", "Solid Waste Management Department, [Municipal Corporation / Nagar Palika]"],
       "channels": [
         { "type": "portal", "label": "Swachhata app (Swachh Bharat Mission – Urban)", "url": "https://sbmurban.org/swachhata-app", "note": "Geo-tagged photo complaints; auto-routed to the ward" },
         { "type": "helpline", "label": "Municipal helpline / 1533 in many cities", "url": "" }
@@ -32,6 +34,7 @@
       "name": "Water supply: no water, dirty water, leakage",
       "keywords": ["water", "pani", "पानी", "supply", "tanker", "leak", "pipeline", "contaminated", "गंदा पानी"],
       "authority": "Municipal water works / Jal Board / PHED (rural)",
+      "addressee": ["The Assistant Engineer (Water Supply)", "[Jal Board / Water Works Department / PHED]"],
       "channels": [
         { "type": "portal", "label": "City Jal Board / municipal portal (e.g. Delhi Jal Board 1916, BWSSB, HMWSSB)", "url": "", "note": "Rural: Gram Panchayat / Jal Jeevan Mission helpline 1800-11-6666 (toll-free)" },
         { "type": "fallback", "label": "CPGRAMS", "url": "https://pgportal.gov.in/" }
@@ -45,6 +48,7 @@
       "name": "Potholes / broken road / open manhole",
       "keywords": ["pothole", "road", "sadak", "सड़क", "gaddha", "गड्ढा", "manhole", "drain cover", "footpath"],
       "authority": "Municipal roads department (city roads) or PWD / NHAI (state and national highways)",
+      "addressee": ["The Executive Engineer (Roads)", "[Municipal Corporation / PWD], [City]"],
       "channels": [
         { "type": "portal", "label": "Municipal app / ward office; NHAI 1033 for national highways", "url": "", "note": "Open manholes are a safety hazard — mention it explicitly for priority" },
         { "type": "fallback", "label": "CPGRAMS", "url": "https://pgportal.gov.in/" }
@@ -58,6 +62,7 @@
       "name": "Power cut, wrong electricity bill, meter issue",
       "keywords": ["electricity", "bijli", "बिजली", "power cut", "bill", "meter", "transformer", "outage", "discom"],
       "authority": "Your DISCOM (electricity distribution company) consumer grievance cell; then the Consumer Grievance Redressal Forum (CGRF); then the Electricity Ombudsman",
+      "addressee": ["The Assistant Engineer, Consumer Grievance Cell", "[Name of your DISCOM], [Sub-division]"],
       "channels": [
         { "type": "helpline", "label": "DISCOM helpline 1912 (national electricity complaint number)", "url": "" },
         { "type": "portal", "label": "DISCOM website / app complaint with consumer number", "url": "" },
@@ -72,6 +77,7 @@
       "name": "Defective product, refund not given, service deficiency, online shopping fraud",
       "keywords": ["refund", "product", "defective", "warranty", "seller", "online order", "flipkart", "amazon", "delivery", "overcharged", "mrp", "service centre", "cheated"],
       "authority": "National Consumer Helpline (first), then District Consumer Disputes Redressal Commission (e-Daakhil)",
+      "addressee": ["The Grievance Officer", "[Seller / company name]"],
       "channels": [
         { "type": "helpline", "label": "National Consumer Helpline 1915 (toll-free) / NCH app / consumerhelpline.gov.in", "url": "https://consumerhelpline.gov.in/" },
         { "type": "portal", "label": "e-Daakhil — file a consumer case online (fees from ₹0 for claims up to ₹5 lakh)", "url": "https://edaakhil.nic.in/" }
@@ -85,6 +91,7 @@
       "name": "Online fraud, UPI/OTP scam, hacked account, harassment online",
       "keywords": ["upi", "otp", "scam", "fraud", "hacked", "phishing", "sextortion", "fake call", "money deducted", "cyber", "instagram", "whatsapp hack", "loan app"],
       "authority": "National Cyber Crime Reporting Portal / Cyber Crime Helpline 1930 (financial fraud, within the 'golden hour'), and your bank's fraud desk",
+      "addressee": ["The Officer-in-Charge", "Cyber Crime Cell, [District / City] Police"],
       "channels": [
         { "type": "helpline", "label": "Call 1930 immediately for financial fraud (freezes the money trail)", "url": "" },
         { "type": "portal", "label": "cybercrime.gov.in — report online", "url": "https://cybercrime.gov.in/" },
@@ -100,6 +107,7 @@
       "name": "Theft, assault, threat, lost item, missing person — needs an FIR or NCR",
       "keywords": ["theft", "stolen", "chori", "चोरी", "assault", "beaten", "threat", "fir", "police", "missing", "lost phone", "harassment", "eve teasing"],
       "authority": "Local police station (FIR for cognizable offences; NCR/e-complaint for lost items). Refusal to register an FIR can be escalated to the SP/DCP or a Magistrate under BNSS s.173(4)",
+      "addressee": ["The Station House Officer", "[Police station], [District]"],
       "channels": [
         { "type": "helpline", "label": "112 (emergency)", "url": "" },
         { "type": "portal", "label": "State police e-FIR / lost-article report portal (e.g. Delhi, Maharashtra, Karnataka, UP citizen portals)", "url": "" }
@@ -114,6 +122,7 @@
       "name": "Scholarship not credited / NSP application stuck",
       "keywords": ["scholarship", "nsp", "छात्रवृत्ति", "stipend", "post matric", "pre matric", "dbt", "not credited", "institute verification"],
       "authority": "Institute nodal officer (verification) → District/State nodal officer → National Scholarship Portal helpdesk",
+      "addressee": ["The Institute Nodal Officer (Scholarships)", "[Institute name], [City]"],
       "channels": [
         { "type": "helpline", "label": "NSP helpdesk 0120-6619540, helpdesk@nsp.gov.in", "url": "https://scholarships.gov.in/" },
         { "type": "portal", "label": "Check PFMS / DBT status with application ID; Aadhaar-bank seeding at your bank", "url": "https://pfms.nic.in/" },
@@ -128,6 +137,7 @@
       "name": "College / hostel issue: fees, mess, harassment, exam results, ragging",
       "keywords": ["hostel", "mess", "college", "university", "warden", "ragging", "exam", "result", "revaluation", "fees refund", "professor", "internship"],
       "authority": "Institute grievance cell / anti-ragging committee first; then the regulator: UGC e-Samadhan (universities), AICTE grievance portal (technical colleges), National Anti-Ragging Helpline 1800-180-5522",
+      "addressee": ["The Chairperson, Grievance Redressal Committee", "[Institute name], [City]"],
       "channels": [
         { "type": "portal", "label": "UGC e-Samadhan", "url": "https://samadhaan.ugc.ac.in/" },
         { "type": "portal", "label": "AICTE grievance portal", "url": "https://grievance.aicte-india.org/" },
@@ -142,6 +152,7 @@
       "name": "Train: cleanliness, security, food, refund (TDR), delay",
       "keywords": ["train", "railway", "irctc", "coach", "tdr", "refund ticket", "rpf", "berth", "food in train", "ट्रेन", "रेल"],
       "authority": "Indian Railways — Rail Madad (all grievances), RPF for security",
+      "addressee": ["The Divisional Railway Manager", "[Division], Indian Railways"],
       "channels": [
         { "type": "helpline", "label": "Rail Madad 139 / app / railmadad.indianrailways.gov.in (works live while on the train)", "url": "https://railmadad.indianrailways.gov.in/" },
         { "type": "portal", "label": "IRCTC TDR for ticket refunds", "url": "https://www.irctc.co.in/" }
@@ -155,6 +166,7 @@
       "name": "Bank / UPI app complaint: wrong debit, failed transaction not reversed, loan harassment",
       "keywords": ["bank", "atm", "failed transaction", "not reversed", "charges", "loan", "recovery agent", "emi", "credit card", "neft", "bank manager"],
       "authority": "Bank's internal grievance cell (first, 30 days) → RBI Integrated Ombudsman (CMS portal)",
+      "addressee": ["The Grievance Redressal Officer", "[Bank name], [Branch]"],
       "channels": [
         { "type": "portal", "label": "Your bank's grievance form / customer care (get a complaint number)", "url": "" },
         { "type": "portal", "label": "RBI Complaint Management System (after 30 days or if unsatisfied)", "url": "https://cms.rbi.org.in/" },
@@ -169,6 +181,7 @@
       "name": "Ration card / PDS: ration not given, shop closed, card not issued",
       "keywords": ["ration", "राशन", "pds", "fair price shop", "ration card", "wheat", "rice", "dealer", "one nation one ration"],
       "authority": "District Supply Officer / Food & Civil Supplies department; state PDS helpline",
+      "addressee": ["The District Supply Officer", "Food & Civil Supplies Department, [District]"],
       "channels": [
         { "type": "helpline", "label": "State PDS toll-free (1967 in most states / 1800-11-0001)", "url": "https://nfsa.gov.in/" },
         { "type": "portal", "label": "State food department online grievance (NFSA portal links to each state)", "url": "https://nfsa.gov.in/portal/State_UT_Portals" }
@@ -182,6 +195,7 @@
       "name": "Pension / welfare scheme benefit not received (PM-Kisan, old-age pension, widow pension)",
       "keywords": ["pension", "पेंशन", "pm kisan", "kisan samman", "old age", "widow", "disability pension", "benefit", "dbt not received", "installment"],
       "authority": "Scheme's own helpline / district social welfare office; PFMS for DBT status",
+      "addressee": ["The District Social Welfare Officer", "[District]"],
       "channels": [
         { "type": "helpline", "label": "PM-KISAN helpline 155261 / 011-24300606", "url": "https://pmkisan.gov.in/" },
         { "type": "portal", "label": "State social welfare / pension portal; check PFMS DBT status", "url": "https://pfms.nic.in/" },
@@ -196,6 +210,7 @@
       "name": "Need information from a government office (RTI)",
       "keywords": ["rti", "information", "सूचना", "file status", "why rejected", "copy of", "records", "tender", "inspection"],
       "authority": "Public Information Officer (PIO) of that department under the RTI Act 2005 (₹10 fee; 30-day reply; first appeal in-house; second appeal to Information Commission)",
+      "addressee": ["The Public Information Officer", "[Department / office name], [Address]"],
       "channels": [
         { "type": "portal", "label": "RTI Online (central ministries and many states)", "url": "https://rtionline.gov.in/" },
         { "type": "portal", "label": "State RTI portals / paper application to the PIO with ₹10 IPO", "url": "" }
@@ -209,6 +224,7 @@
       "name": "Any other central or state government department",
       "keywords": ["government", "department", "office", "sarkari", "सरकारी", "babu", "bribe", "delay", "certificate", "passport", "aadhaar", "pan", "voter id"],
       "authority": "CPGRAMS (Centralised Public Grievance Redress and Monitoring System) — routes to the right ministry / state department; Aadhaar: UIDAI 1947; Passport: 1800-258-1800; PAN: 1800-180-1961",
+      "addressee": ["The Grievance Officer", "[Department / office name], [City]"],
       "channels": [
         { "type": "portal", "label": "CPGRAMS — pgportal.gov.in (30-day resolution norm, escalation and appeal built in)", "url": "https://pgportal.gov.in/" },
         { "type": "helpline", "label": "Bribery / corruption: Central Vigilance Commission or state ACB; 1064 in some states", "url": "https://cvc.gov.in/" }

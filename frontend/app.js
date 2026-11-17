@@ -14,6 +14,7 @@
       'common.cancel': 'रद्द करें', 'urgent.title': 'सबसे पहले',
       'result.goesTo': 'यह शिकायत यहाँ जाएगी', 'result.listen': 'सुनें', 'result.fallback': 'नोट: AI सेवा उपलब्ध नहीं थी; यह मसौदा नियमों से बना है — विवरण स्वयं भरें।',
       'result.where': 'कहाँ दर्ज करें', 'result.timeline': 'समय-सीमा', 'result.missing': 'शिकायत पूरी करने के लिए', 'result.refine': 'जवाब जोड़ें',
+      'result.blanks': n => `${n} जगह आपको भरनी हैं — सीधे पत्र में टाइप करें।`, 'result.noBlanks': 'पत्र पूरा है। चाहें तो सीधे पत्र में बदलाव करें।',
       'result.draft': 'तैयार शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई', 'result.print': 'PDF', 'result.share': 'साझा करें', 'result.caseId': 'केस',
       'result.facts': 'हमने जो समझा', 'result.next': 'अगले कदम', 'result.again': 'नई शिकायत',
       'foot.note': 'आपकी आवाज़ 48 घंटे में हट जाती है। हम कोई शिकायत दर्ज नहीं करते — हम आपको सही जगह, पूरी तैयारी के साथ पहुँचाते हैं। आधिकारिक पोर्टल/हेल्पलाइन ही अंतिम स्रोत हैं।',
@@ -36,6 +37,7 @@
       'common.cancel': 'Cancel', 'urgent.title': 'First',
       'result.goesTo': 'This complaint goes to', 'result.listen': 'Listen', 'result.fallback': 'Note: the AI service was unavailable, so this draft was built from rules — fill in the details yourself.',
       'result.where': 'Where to file', 'result.timeline': 'Timeline', 'result.missing': 'To complete the complaint', 'result.refine': 'Add answers',
+      'result.blanks': n => `${n} ${n === 1 ? 'blank' : 'blanks'} to fill — type straight into the letter.`, 'result.noBlanks': 'The letter is complete. You can still edit it directly.',
       'result.draft': 'Ready complaint', 'result.copy': 'Copy', 'result.copied': 'Copied', 'result.print': 'PDF', 'result.share': 'Share', 'result.caseId': 'Case',
       'result.facts': 'What we understood', 'result.next': 'Next steps', 'result.again': 'New complaint',
       'foot.note': 'Your audio is deleted within 48 hours. We do not file anything for you — we get you to the right place, fully prepared. Official portals and helplines are the final word.',
@@ -207,10 +209,14 @@
       const input = document.createElement('input'); input.name = 'q' + i; input.dataset.q = q; label.appendChild(input); form.appendChild(label);
     });
     $('missingCard').classList.toggle('hidden', !(r.missing_questions || []).length);
-    $('complaintEn').textContent = r.complaint_en;
-    $('complaintUl').textContent = r.complaint_user_lang || '';
+    letterInto($('complaintEn'), r.complaint_en);
+    letterInto($('complaintUl'), r.complaint_user_lang || '');
+    const blanks = (r.complaint_en.match(/\[[^\]\n]+\]/g) || []).length;
+    $('blankHint').textContent = blanks ? t('result.blanks')(blanks) : t('result.noBlanks');
+    $('blankHint').classList.remove('hidden');
     $('ulTab').textContent = ({ hi: 'हिन्दी', mr: 'मराठी', ta: 'தமிழ்', te: 'తెలుగు', bn: 'বাংলা', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' })[r.language] || r.language;
     $('ulTab').classList.toggle('hidden', !r.complaint_user_lang || r.language === 'en');
+    document.querySelector('.tabs').classList.toggle('hidden', !r.complaint_user_lang || r.language === 'en');
     setTab(r.language !== 'en' && r.complaint_user_lang ? 'ul' : 'en');
     $('caseId').textContent = r.case_id;
     $('elapsed').textContent = r.elapsed_ms ? (r.elapsed_ms / 1000).toFixed(1) + ' s' : '';
@@ -221,6 +227,22 @@
     (r.next_steps || []).forEach(s => { const li = document.createElement('li'); li.textContent = s; ns.appendChild(li); });
     $('copy').textContent = t('result.copy');
   }
+  // The letter: one line per row, [blanks] highlighted, Subject bold. Editable in place; copy reads innerText.
+  const esc = x => x.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  function letterInto(el, text) {
+    el.innerHTML = text.split('\n').map(line => {
+      let h = esc(line).replace(/\[([^\]]+)\]/g, '<mark class="blank">[$1]</mark>');
+      if (/^(Subject|विषय)\s*:/.test(line)) h = `<strong>${h}</strong>`;
+      else if (/^(Details|Enclosures|I request you to)\s*:\s*$/.test(line)) h = `<span class="head">${h}</span>`;
+      return line.trim() ? `<div>${h}</div>` : '<div><br></div>';
+    }).join('');
+  }
+  // Once a blank is typed over, drop its highlight and update the count.
+  ['complaintEn', 'complaintUl'].forEach(id => $(id).addEventListener('input', () => {
+    $(id).querySelectorAll('mark.blank').forEach(m => { if (!/^\[[^\]]+\]$/.test(m.textContent)) m.replaceWith(...m.childNodes); });
+    const n = $(id).querySelectorAll('mark.blank').length;
+    $('blankHint').textContent = n ? t('result.blanks')(n) : t('result.noBlanks');
+  }));
   function setTab(which) {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === which));
     $('complaintEn').classList.toggle('hidden', which !== 'en'); $('complaintUl').classList.toggle('hidden', which !== 'ul');
@@ -236,12 +258,12 @@
     runDraft(current.transcript, current.language, answers, current.case_id);
   });
   $('copy').addEventListener('click', async () => {
-    const txt = $('complaintEn').classList.contains('hidden') ? $('complaintUl').textContent : $('complaintEn').textContent;
+    const txt = $('complaintEn').classList.contains('hidden') ? $('complaintUl').innerText : $('complaintEn').innerText;
     try { await navigator.clipboard.writeText(txt); $('copy').textContent = t('result.copied'); setTimeout(() => ($('copy').textContent = t('result.copy')), 2000); } catch { /* ignore */ }
   });
   $('print').addEventListener('click', () => window.print());
   $('share').addEventListener('click', async () => {
-    const text = `${current.title}\n${current.category.authority}\n\n${current.complaint_en}`;
+    const text = $('complaintEn').innerText;
     if (navigator.share) { try { await navigator.share({ title: 'Shikayat Saathi', text }); } catch { /* cancelled */ } }
     else { await navigator.clipboard.writeText(text); }
   });

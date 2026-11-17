@@ -139,7 +139,9 @@ def draft(event, _ctx=None):
     t0 = time.time()
     result = _route_with_bedrock(transcript, lang_hint, prior)
     if result is None:
-        result = routing.fallback_result(transcript, lang_hint)
+        lang = lang_hint if lang_hint in routing.SUPPORTED_LANGS else None
+        transcript_en = _translate_to_en(transcript, lang) if lang and lang != "en" else None
+        result = routing.fallback_result(transcript, lang_hint, prior, transcript_en)
     result = routing.enrich(result)
     result["complaint_user_lang"] = _translate(result["complaint_en"], result["language"])
     result["case_id"] = case_id
@@ -172,6 +174,15 @@ def _translate(text: str, lang: str) -> str:
     except (ClientError, BotoCoreError) as e:  # pragma: no cover - network
         log.warning("translate failed: %s", e)
         return ""
+
+
+def _translate_to_en(text: str, lang: str) -> str | None:
+    try:
+        r = client("translate").translate_text(Text=text[:4800], SourceLanguageCode=lang, TargetLanguageCode="en")
+        return r["TranslatedText"]
+    except (ClientError, BotoCoreError) as e:  # pragma: no cover - network
+        log.warning("translate to en failed: %s", e)
+        return None
 
 
 def _save_case(case_id: str, result: dict[str, Any]) -> None:

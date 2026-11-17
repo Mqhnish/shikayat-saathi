@@ -103,7 +103,14 @@ textarea:focus { outline: none; border-bottom-width: 2px; }
 .missing input:focus { outline: none; border-bottom-width: 2px; }
 .tabs button { font: inherit; font-size: 13px; border: 0; background: none; padding: 0; margin-left: var(--s3); color: var(--ink-3); cursor: pointer; transition: color var(--t-press) var(--ease-out); }
 .tabs button.active { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.complaint { white-space: pre-wrap; font-family: var(--serif); font-size: 17px; line-height: 1.55; margin: 0 0 var(--s3); max-height: 60vh; overflow: auto; }
+.blank-hint { font-size: 14px; color: var(--ink-2); margin: 0 0 var(--s3); }
+.sheet { background: var(--paper); border: 1px solid var(--rule); padding: var(--s1); margin: 0 0 var(--s4); }
+.letter { background: var(--bg); border: 1px solid var(--rule); padding: var(--s5) var(--s4); font-size: 16px; font-family: var(--serif); line-height: 1.6; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .sheet { padding: var(--s3); } .letter { padding: var(--s7); font-size: 17px; } }
+.letter:focus { outline: none; border-color: var(--ink-3); }
+.letter strong { font-weight: 600; }
+.letter .head { font-weight: 500; }
+.blank { background: #f3e3dc; color: var(--accent); padding: 0 2px; border-radius: 2px; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--s4); margin: 0 0 var(--s5); font-size: 15px; }
 dt { color: var(--ink-3); }
 dd { margin: 0; }
@@ -161,8 +168,15 @@ dd { margin: 0; }
   .btn:active, .mic:active { transform: none; }
 }
 @media print {
-  .top, .foot, .specimen, .band, .record, .or, textarea, .examples, .btn, .tabs, #missingCard, .link { display: none !important; }
+  .top, .foot, .specimen, .band, .record, .blank-hint, .or, textarea, .examples, .btn, .tabs, #missingCard, .link { display: none !important; }
   body { font-size: 12pt; }
   .block { break-inside: avoid; }
-  .complaint { max-height: none; }
+  .sheet { background: none; border: 0; padding: 0; }
+  .letter { border: 0; padding: 0; }
+  .blank { background: none; color: inherit; }
+  .blank-hint { display: none; }
+  #result > :not(.letter-block), .letter-block > :not(.sheet), .letter.hidden { display: none !important; }
+  .letter-block { border: 0; padding: 0; }
+  main { padding: 0; }
+  @page { margin: 22mm 20mm; }
 }

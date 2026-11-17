@@ -25,6 +25,17 @@ REAL = "--real" in sys.argv
 FRONTEND = ROOT / "frontend"
 CASES: dict[str, dict] = {}
 JOBS: dict[str, float] = {}
+# Stand-in for AWS Translate in mock mode, so the demo examples produce an English letter.
+EN_GLOSS = {
+    "हमारे मोहल्ले में तीन दिन से कचरा नहीं उठा है, सेक्टर 12 नोएडा, स्कूल के पास बदबू फैल रही है":
+        "Garbage has not been collected in our neighbourhood for three days, in Sector 12, Noida. It is near the school and the smell is spreading",
+    "हमारे मोहल्ले में तीन दिन से कचरा नहीं उठा है, सेक्टर 12 नोएडा, स्कूल के पास":
+        "Garbage has not been collected in our neighbourhood for three days, in Sector 12, Noida, near the school",
+    "कल रात एक आदमी ने बैंक से बोलकर फोन किया और OTP पूछा, मेरे खाते से बीस हज़ार रुपये UPI से कट गए, SBI का खाता है":
+        "Last night a man called claiming to be from the bank and asked for my OTP. Twenty thousand rupees were debited from my SBI account through UPI",
+    "राजीव चौक से मंदिर तक की सड़क पर एक हफ्ते से स्ट्रीट लाइट बंद है, रात में बहुत अंधेरा रहता है, खंभा नंबर 42":
+        "The street lights on the road from Rajiv Chowk to the temple have been off for a week. It is very dark at night. Pole number 42",
+}
 FAKE_TRANSCRIPT = "हमारे मोहल्ले में तीन दिन से कचरा नहीं उठा है, सेक्टर 12 नोएडा, स्कूल के पास"
 
 
@@ -95,12 +106,10 @@ class Handler(SimpleHTTPRequestHandler):
                 res = json.loads(r["body"])
             else:
                 time.sleep(1.2)  # feel the "thinking"
-                res = routing.enrich(routing.fallback_result(transcript, body.get("language")))
+                en = None if not routing.re.search(r"[ऀ-ॿ]", transcript) else EN_GLOSS.get(transcript.strip())
+                res = routing.enrich(routing.fallback_result(transcript, body.get("language"), body.get("answers"), en))
                 res["fallback"] = False  # the mock's rule draft is the demo; UI shouldn't warn
-                res["complaint_user_lang"] = "" if res["language"] == "en" else "(अनुवाद AWS Translate से तैयार होगा — लोकल मोड में उपलब्ध नहीं)"
-                if body.get("answers"):
-                    res["facts"].update(body["answers"]); res["missing_questions"] = []
-                    res["complaint_en"] = res["complaint_en"].replace("Details: [", "Details: " + "; ".join(f"{k} {v}" for k, v in body["answers"].items()) + " [")
+                res["complaint_user_lang"] = ""  # AWS Translate only runs on the real stack
                 res["case_id"] = body.get("case_id") or uuid.uuid4().hex[:10]
                 res["elapsed_ms"] = int((time.time() - t0) * 1000)
                 res["transcript"] = transcript

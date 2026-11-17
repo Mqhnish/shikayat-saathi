@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -53,10 +54,15 @@ You receive what a person said (possibly in Hindi, Hinglish, Marathi or another 
 Rules:
 1. Pick exactly one category id from the knowledge base. If nothing fits, use general_cpgrams. Never invent an authority, portal, helpline or law not present in the knowledge base.
 2. Extract every concrete fact the person gave (place, dates, amounts, IDs, names). Do not invent facts. Where a REQUIRED detail is missing, ask for it in `missing_questions` (short, one per item, in the person's language).
-3. Draft a formal complaint in ENGLISH, 120-200 words, first person, polite, specific, ready to paste into a portal: subject line, what happened (with facts), what you request, and a line saying which details are attached. Use [brackets] for details still missing so the person can fill them.
+3. Write the complaint content as `letter`, in ENGLISH, first person, polite and specific. The app adds the To block, date, salutation and sign-off, so do NOT write those. Fields:
+   - subject: one line, <=12 words, specific (what + where), e.g. "Garbage not collected for three days, Sector 12, Noida".
+   - paragraphs: 2-3 short paragraphs (2-4 sentences each): what happened, where, since when, who is affected. Only facts the person gave; translate their words, do not paste the original language.
+   - requests: 2-3 concrete actions you ask of the authority (e.g. "Clear the garbage and restore daily collection").
+   - details: one [label, value] pair per REQUIRED detail of the chosen category, short labels in English; value is null if the person did not say it. Skip items that are documents or photos.
+   - enclosures: documents/photos the person should attach (short phrases); empty if none apply.
 4. `summary_user_lang` is 2-3 short sentences in the person's own language telling them: who will handle this, what to do first, and what to keep ready. Plain words, no jargon.
 5. If the category is URGENT (cyber fraud, crime), put the emergency step FIRST in next_steps and set urgent=true.
-6. Output ONLY a JSON object with keys: category_id, language (ISO code of the person's language, one of hi,en,mr,ta,te,bn,gu,kn,ml,pa), title (<=8 words, English), facts (object of extracted facts, strings), missing_questions (array of strings in the person's language), complaint_en (string), summary_user_lang (string), next_steps (array of 3-5 short strings in the person's language), urgent (boolean), confidence (0-1).
+6. Output ONLY a JSON object with keys: category_id, language (ISO code of the person's language, one of hi,en,mr,ta,te,bn,gu,kn,ml,pa), title (<=8 words, English), facts (object of extracted facts, strings), missing_questions (array of strings in the person's language), letter (object as in rule 3), summary_user_lang (string), next_steps (array of 3-5 short strings in the person's language), urgent (boolean), confidence (0-1).
 """
 
 
@@ -69,7 +75,7 @@ def build_messages(transcript: str, lang_hint: str | None, prior_answers: dict[s
     return SYSTEM_PROMPT, [{"role": "user", "content": [{"text": user}]}]
 
 
-REQUIRED_KEYS = {"category_id", "language", "title", "facts", "missing_questions", "complaint_en", "summary_user_lang", "next_steps", "urgent", "confidence"}
+REQUIRED_KEYS = {"category_id", "language", "title", "facts", "missing_questions", "summary_user_lang", "next_steps", "urgent", "confidence"}
 
 
 def parse_model_json(text: str) -> dict[str, Any]:
@@ -79,10 +85,15 @@ def parse_model_json(text: str) -> dict[str, Any]:
         raise ValueError("no JSON object in model output")
     obj = json.loads(m.group(0))
     missing = REQUIRED_KEYS - set(obj)
+    if not isinstance(obj.get("letter"), dict) and not obj.get("complaint_en"):
+        missing.add("letter")
     if missing:
         raise ValueError(f"model output missing keys: {sorted(missing)}")
+    if isinstance(obj.get("letter"), dict):
+        obj["letter"] = clean_letter(obj["letter"])
     if not category_by_id(str(obj["category_id"])):
-        obj["category_id"] = keyword_route(obj.get("complaint_en", ""))["id"]
+        hint = obj.get("complaint_en") or " ".join([obj.get("letter", {}).get("subject", "")] + obj.get("letter", {}).get("paragraphs", []))
+        obj["category_id"] = keyword_route(hint)["id"]
     if obj.get("language") not in SUPPORTED_LANGS:
         obj["language"] = "hi" if re.search(r"[ऀ-ॿ]", obj.get("summary_user_lang", "")) else "en"
     obj["facts"] = {str(k): str(v) for k, v in (obj.get("facts") or {}).items()}
@@ -96,28 +107,115 @@ def parse_model_json(text: str) -> dict[str, Any]:
     return obj
 
 
-def fallback_result(transcript: str, lang_hint: str | None) -> dict[str, Any]:
-    """Used when Bedrock is unavailable: keyword routing + template complaint. Clearly marked so the UI can say so."""
-    c = keyword_route(transcript)
+DOC_WORDS = ("photo", "proof", "screenshot", "receipt", "documents", "report", "slip", "e-pos")
+NOT_DETAILS = ("no reasons needed",)
+
+
+def _is_document(detail: str) -> bool:
+    return any(w in detail.lower() for w in DOC_WORDS)
+
+
+def _tidy_doc(d: str) -> str:
+    d = re.sub(r"\s*\b(if possible|if any|if given)\b", "", d).strip(" ,")
+    d = re.sub(r"^(proof|documents):\s*", "", d, flags=re.I)
+    return d[0].upper() + d[1:]
+
+
+def _short_name(c: dict[str, Any]) -> str:
+    return re.split(r" / |: ", c["name"])[0].strip()
+
+
+def fallback_result(transcript: str, lang_hint: str | None, answers: dict[str, str] | None = None,
+                    transcript_en: str | None = None) -> dict[str, Any]:
+    """Used when Bedrock is unavailable: keyword routing + a template letter. Clearly marked so the UI can say so.
+    `answers` maps a follow-up question (as we asked it) to the person's answer; `transcript_en` is a machine
+    translation of the transcript when one is available."""
+    c = keyword_route(transcript + " " + (transcript_en or ""))
     lang = lang_hint if lang_hint in SUPPORTED_LANGS else ("hi" if re.search(r"[ऀ-ॿ]", transcript) else "en")
-    complaint = (
-        f"Subject: Complaint regarding {c['name'].lower()}\n\n"
-        f"Respected Sir/Madam,\n\nI wish to report the following issue: {transcript.strip()}\n\n"
-        f"Details: [{'], ['.join(c['required_details'])}]\n\n"
-        f"I request you to look into this matter and take necessary action at the earliest. "
-        f"I am available at [phone/email] for any further information.\n\nThank you.\n[Name]\n[Address]"
-    )
+    answers = answers or {}
+    details_needed = [d for d in c["required_details"] if d not in NOT_DETAILS and not _is_document(d)]
+    docs = [d for d in c["required_details"] if _is_document(d)]
+    said = (transcript_en or "").strip() or (transcript.strip() if lang == "en" else "")
+    if said:
+        para1 = f"I am writing to report the following problem: {said.rstrip('.')}."
+    else:
+        lang_name = knowledge()["languages"].get(lang, lang)
+        para1 = (f"I am writing to report a problem concerning {_short_name(c).lower()}. "
+                 f"In my own words ({lang_name}): \u201c{transcript.strip()}\u201d")
+    letter = {
+        "subject": f"{_short_name(c)}: request for action",
+        "paragraphs": [para1],
+        "requests": ["Look into the matter and resolve it at the earliest", "Acknowledge this complaint with a reference number so I can follow up"],
+        "details": [[d[0].upper() + d[1:], answers.get(f"{d}?")] for d in details_needed],
+        "enclosures": [_tidy_doc(d) for d in docs],
+    }
     summary = {
         "hi": f"यह शिकायत {c['authority']} के पास जाएगी। पहले नीचे दिए गए चैनल का उपयोग करें और बताई गई जानकारी तैयार रखें।",
         "en": f"This complaint goes to: {c['authority']}. Use the first channel below and keep the listed details ready.",
     }.get(lang, f"This complaint goes to: {c['authority']}. Use the first channel below and keep the listed details ready.")
     return {
-        "category_id": c["id"], "language": lang, "title": c["name"][:60], "facts": {},
-        "missing_questions": [f"{d}?" for d in c["required_details"]],
-        "complaint_en": complaint, "summary_user_lang": summary,
+        "category_id": c["id"], "language": lang, "title": c["name"][:60],
+        "facts": {d: v for d, v in answers.items() if v},
+        "missing_questions": [f"{d}?" for d in details_needed if not answers.get(f"{d}?")],
+        "letter": letter, "summary_user_lang": summary,
         "next_steps": [ch["label"] for ch in c["channels"]][:4],
         "urgent": bool(c.get("urgent")), "confidence": 0.4, "fallback": True,
     }
+
+
+def clean_letter(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalise a model-written letter: strings only, sane lengths, no greetings/sign-offs smuggled in."""
+    def strs(xs, n):
+        return [str(x).strip() for x in (xs or []) if str(x).strip()][:n]
+    paras = [p for p in strs(raw.get("paragraphs"), 4)
+             if not re.match(r"^(respected|dear|to\b|subject:|yours|thank|sincerely)", p, re.I)]
+    details = []
+    for d in raw.get("details") or []:
+        if isinstance(d, (list, tuple)) and d:
+            label, value = str(d[0]).strip(), (d[1] if len(d) > 1 else None)
+        elif isinstance(d, dict):
+            label, value = str(d.get("label", "")).strip(), d.get("value")
+        else:
+            continue
+        value = str(value).strip() if value not in (None, "", "null") else None
+        if label:
+            details.append([label[0].upper() + label[1:], value])
+    return {
+        "subject": re.sub(r"^subject:\s*", "", str(raw.get("subject") or "").strip(), flags=re.I)[:140],
+        "paragraphs": paras, "requests": strs(raw.get("requests"), 4),
+        "details": details[:8], "enclosures": strs(raw.get("enclosures"), 6),
+    }
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def compose_letter(c: dict[str, Any], letter: dict[str, Any], today: datetime | None = None) -> str:
+    """Lay the letter out the way Indian offices expect: To block, date, subject, salutation, body, numbered
+    requests, details, enclosures, sign-off. Unknowns stay as [brackets] for the person to fill in."""
+    today = today or datetime.now(IST)
+    to = c.get("addressee") or ["The Grievance Officer", "[Department / office name]"]
+    out = ["To", *to, "", f"Date: {today.day} {today:%B %Y}", "",
+           f"Subject: {letter.get('subject') or _short_name(c)}", "", "Respected Sir/Madam,", ""]
+    for p in letter.get("paragraphs") or []:
+        out += [p, ""]
+    reqs = letter.get("requests") or []
+    if reqs:
+        out.append("I request you to:")
+        out += [f"{i}. {r.rstrip('.')}." for i, r in enumerate(reqs, 1)]
+        out.append("")
+    details = letter.get("details") or []
+    if details:
+        out.append("Details:")
+        out += [f"{label}: {value if value else '[' + label.lower() + ']'}" for label, value in details]
+        out.append("")
+    enc = letter.get("enclosures") or []
+    if enc:
+        out.append("Enclosures:")
+        out += [f"{i}. {e}" for i, e in enumerate(enc, 1)]
+        out.append("")
+    out += ["Yours faithfully,", "", "[Your name]", "[Mobile number]", "[Address]"]
+    return "\n".join(out)
 
 
 def enrich(obj: dict[str, Any]) -> dict[str, Any]:
@@ -127,6 +225,8 @@ def enrich(obj: dict[str, Any]) -> dict[str, Any]:
         "id": c["id"], "name": c["name"], "authority": c["authority"], "channels": c["channels"],
         "required_details": c["required_details"], "timeline": c["timeline"], "tier": c["tier"], "urgent": bool(c.get("urgent")),
     }
+    if isinstance(obj.get("letter"), dict):
+        obj["complaint_en"] = compose_letter(c, obj["letter"])
     return obj
 
 

@@ -120,11 +120,12 @@
       <button id="refine" class="btn" data-i18n="result.refine">जवाब जोड़ें</button>
     </div>
 
-    <div class="block">
+    <div class="block letter-block">
       <div class="label-row"><span class="label" data-i18n="result.draft">तैयार शिकायत</span>
         <span class="tabs"><button data-tab="en" class="active">English</button><button data-tab="ul" id="ulTab">हिन्दी</button></span></div>
-      <pre id="complaintEn" class="complaint"></pre>
-      <pre id="complaintUl" class="complaint hidden"></pre>
+      <p id="blankHint" class="blank-hint hidden"></p>
+      <div class="sheet"><div id="complaintEn" class="letter" contenteditable="true" spellcheck="false" aria-label="Complaint letter"></div>
+      <div id="complaintUl" class="letter hidden" contenteditable="true" spellcheck="false" aria-label="Complaint letter, translated"></div></div>
       <div class="row">
         <button id="copy" class="btn primary" data-i18n="result.copy">कॉपी करें</button>
         <button id="print" class="btn" data-i18n="result.print">PDF</button>

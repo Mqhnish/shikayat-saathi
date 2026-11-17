@@ -47,7 +47,7 @@ def test_fallback_result_is_complete_and_marked():
     r = routing.enrich(routing.fallback_result("ATM ne paise kaat liye par cash nahi aaya, bank 10 din se reverse nahi kar raha", "hi"))
     assert r["fallback"] is True
     assert r["category"]["id"] == "banking"
-    assert "Subject:" in r["complaint_en"]
+    assert "Subject:" in r["complaint_en"] and r["complaint_en"].startswith("To\n")
     assert r["category"]["channels"][0]["label"]
 
 
@@ -56,3 +56,48 @@ def test_prompt_contains_entire_kb_and_transcript():
     text = msgs[0]["content"][0]["text"]
     assert "id=municipal_streetlight" in text and "street light near bus stop" in text and "2 weeks" in text
     assert "Output ONLY a JSON" in system
+
+
+def test_model_letter_is_cleaned_and_composed_in_order():
+    raw = json.dumps({
+        "category_id": "municipal_garbage", "language": "hi", "title": "Garbage", "facts": {"location": "Sector 12"},
+        "missing_questions": [], "summary_user_lang": "x", "next_steps": [], "urgent": False, "confidence": 0.8,
+        "letter": {
+            "subject": "Subject: Garbage not collected for three days, Sector 12, Noida",
+            "paragraphs": ["Respected Sir/Madam,", "Household waste has not been collected since 14 November."],
+            "requests": ["Clear the garbage", "Restore daily collection."],
+            "details": [["location with landmark", "Sector 12, near the school"], ["how long uncollected", None], {"label": "Ward", "value": "null"}],
+            "enclosures": ["Photo of the heap"],
+        },
+    })
+    obj = routing.enrich(routing.parse_model_json(raw))
+    L = obj["letter"]
+    assert L["subject"].startswith("Garbage") and len(L["paragraphs"]) == 1  # greeting dropped
+    assert L["details"][1] == ["How long uncollected", None] and L["details"][2] == ["Ward", None]
+    text = obj["complaint_en"]
+    order = ["To\nThe Sanitary Inspector", "Date: ", "Subject: Garbage not collected", "Respected Sir/Madam,",
+             "Household waste", "I request you to:\n1. Clear the garbage.\n2. Restore daily collection.",
+             "Location with landmark: Sector 12, near the school", "How long uncollected: [how long uncollected]",
+             "Enclosures:\n1. Photo of the heap", "Yours faithfully,", "[Your name]"]
+    pos = [text.index(x) for x in order]
+    assert pos == sorted(pos)
+
+
+def test_fallback_uses_answers_and_translation_and_invents_nothing():
+    r = routing.enrich(routing.fallback_result("हमारे मोहल्ले में कचरा नहीं उठा", "hi",
+                                               {"location with landmark?": "Sector 12, near DPS"},
+                                               "Garbage has not been collected in our neighbourhood"))
+    t = r["complaint_en"]
+    assert "Location with landmark: Sector 12, near DPS" in t
+    assert "Garbage has not been collected in our neighbourhood." in t
+    assert "कचरा" not in t  # translation used instead of pasting Hindi
+    assert "location with landmark?" not in r["missing_questions"]
+    assert "Photo" in t.split("Enclosures:")[1]
+    no_tr = routing.enrich(routing.fallback_result("हमारे मोहल्ले में कचरा नहीं उठा", "hi"))["complaint_en"]
+    assert "In my own words (Hindi)" in no_tr
+
+
+def test_legacy_complaint_en_still_accepted():
+    raw = json.dumps({"category_id": "consumer", "language": "en", "title": "t", "facts": {}, "missing_questions": [],
+                      "complaint_en": "Subject: refund", "summary_user_lang": "s", "next_steps": [], "urgent": False, "confidence": 0.5})
+    assert routing.enrich(routing.parse_model_json(raw))["complaint_en"] == "Subject: refund"
