@@ -37,7 +37,8 @@ template draft, clearly labelled.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install boto3 pytest
-.venv/bin/python -m pytest backend/tests -q      # 11 tests: routing, prompt, parsing, fallbacks, handlers
+.venv/bin/python -m pytest backend/tests -q      # 18 tests: routing, prompt, parsing, fallbacks, handlers, eval set
+.venv/bin/python scripts/run_eval.py --mode fallback  # 60-case accuracy set offline (see docs/EVAL.md)
 .venv/bin/python scripts/local_dev.py             # http://localhost:8080 — mock API (fake transcript, rule routing)
 .venv/bin/python scripts/local_dev.py --real      # same UI, real Bedrock/Translate via your AWS credentials
 ```
@@ -59,11 +60,12 @@ template.yaml                 SAM: HTTP API, 6 Lambdas, DynamoDB, 2 S3 buckets, 
 backend/app/handlers.py       upload_url · transcribe/status · draft · speak · get_case · stats
 backend/app/routing.py        knowledge-base access, Bedrock prompt, strict JSON parsing, keyword fallback, enrichment
 backend/app/knowledge/authorities.json   19 grievance categories → authority, channels (portal/helpline/escalation), required details, timeline
-backend/tests/                pytest (no AWS needed)
+backend/tests/                pytest (no AWS needed) and eval_cases.json, the 60-case labelled set
 frontend/                     PWA: index.html, app.js, style.css, sw.js, manifest.json (Hindi/English UI; 10 transcript languages)
 scripts/local_dev.py          frontend + mock API; --real to call the real handlers
 scripts/deploy.sh             one-command deploy
-docs/                         idea brief, build summary, demo-video script, submission checklist
+scripts/run_eval.py           accuracy / completeness / latency on the eval set (fallback or Bedrock)
+docs/                         idea brief, build summary, eval results, KB verification, demo-video script, submission checklist
 ```
 
 ## Team

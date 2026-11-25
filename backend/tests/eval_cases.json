@@ -1,0 +1,680 @@
+{
+ "$comment": "Labelled eval set for Shikayat Saathi routing and drafting. Transcripts were written for this eval to sound like what people say (code-mixed, unpunctuated); they are not real speech-recognition output. expected_category is the authority that owns the problem; also_ok lists other categories a reasonable official would also accept. said lists the category's required details (non-document ones, exact KB wording) that the transcript already contains. Run: .venv/bin/python scripts/run_eval.py",
+ "version": "2026-11-25",
+ "cases": [
+  {
+   "id": "streetlight-en-1",
+   "language": "en",
+   "transcript": "The street lights on our lane in Indiranagar 2nd stage have not been working for ten days. It is completely dark near the bus stop at night and women are scared to walk back from the station.",
+   "expected_category": "municipal_streetlight",
+   "urgent": false,
+   "said": [
+    "exact location or nearest landmark",
+    "since when",
+    "your ward / area name"
+   ]
+  },
+  {
+   "id": "streetlight-mr-1",
+   "language": "mr",
+   "transcript": "आमच्या गल्लीतले स्ट्रीट लाइट गेल्या दोन आठवड्यांपासून बंद आहेत, शिवाजी चौकाजवळ रात्री पूर्ण अंधार असतो, खांब नंबर 17 वरचा दिवा पण गेलाय",
+   "expected_category": "municipal_streetlight",
+   "urgent": false,
+   "said": [
+    "exact location or nearest landmark",
+    "pole number if visible",
+    "since when"
+   ]
+  },
+  {
+   "id": "streetlight-ta-1",
+   "language": "ta",
+   "transcript": "எங்கள் தெருவில் உள்ள தெரு விளக்குகள் ஒரு மாதமாக எரியவில்லை, அண்ணா நகர் பூங்கா அருகே இரவில் ரொம்ப இருட்டாக இருக்கிறது",
+   "expected_category": "municipal_streetlight",
+   "urgent": false,
+   "said": [
+    "exact location or nearest landmark",
+    "since when",
+    "your ward / area name"
+   ]
+  },
+  {
+   "id": "garbage-hi-1",
+   "language": "hi",
+   "transcript": "हमारे मोहल्ले में पाँच दिन से कूड़ा नहीं उठा है, गली नंबर 4 शास्त्री नगर में, पास में सरकारी स्कूल है और बच्चे बदबू में बैठते हैं",
+   "expected_category": "municipal_garbage",
+   "urgent": false,
+   "said": [
+    "location with landmark",
+    "how long uncollected",
+    "whether it is near a school/hospital"
+   ]
+  },
+  {
+   "id": "garbage-en-1",
+   "language": "en",
+   "transcript": "Someone keeps dumping construction waste and garbage on the empty plot behind Sai Baba temple in Kothrud, it has been piling up for three weeks and attracting stray dogs",
+   "expected_category": "municipal_garbage",
+   "urgent": false,
+   "said": [
+    "location with landmark",
+    "how long uncollected"
+   ]
+  },
+  {
+   "id": "garbage-ta-1",
+   "language": "ta",
+   "transcript": "எங்க வீட்டு பக்கத்துல குப்பை ஒரு வாரமா எடுக்கல, வேளச்சேரி மெயின் ரோடு, பக்கத்துல ஆஸ்பத்திரி இருக்கு, ரொம்ப நாத்தம் அடிக்குது",
+   "expected_category": "municipal_garbage",
+   "urgent": false,
+   "said": [
+    "location with landmark",
+    "how long uncollected",
+    "whether it is near a school/hospital"
+   ]
+  },
+  {
+   "id": "water-hi-1",
+   "language": "hi",
+   "transcript": "तीन दिन से नल में पानी नहीं आ रहा, जो आता है वो भी गंदा और बदबूदार है, सेक्टर 9 रोहिणी, ब्लॉक C",
+   "expected_category": "municipal_water",
+   "urgent": false,
+   "said": [
+    "area and street",
+    "nature: no supply / low pressure / dirty / leak",
+    "duration"
+   ]
+  },
+  {
+   "id": "water-mr-1",
+   "language": "mr",
+   "transcript": "आमच्या भागात आठवड्यातून फक्त एकदाच पाणी येतं आणि तेही खूप कमी दाबाने, कर्वे नगर, लेन 5, गेले महिनाभर असं चालू आहे",
+   "expected_category": "municipal_water",
+   "urgent": false,
+   "said": [
+    "area and street",
+    "nature: no supply / low pressure / dirty / leak",
+    "duration"
+   ]
+  },
+  {
+   "id": "water-en-1",
+   "language": "en",
+   "transcript": "There is a big pipeline leak on 3rd cross road in Jayanagar, clean water is flowing onto the road since Monday, my connection number is 4410-2231",
+   "expected_category": "municipal_water",
+   "urgent": false,
+   "said": [
+    "area and street",
+    "consumer/connection number if any",
+    "nature: no supply / low pressure / dirty / leak",
+    "duration"
+   ]
+  },
+  {
+   "id": "roads-en-1",
+   "language": "en",
+   "transcript": "There is an open manhole on MG Road between the petrol pump and City Mall, a scooter fell into it yesterday, it has been open for four days",
+   "expected_category": "roads_potholes",
+   "urgent": false,
+   "said": [
+    "exact stretch between two landmarks",
+    "size / danger (accident risk)",
+    "since when"
+   ]
+  },
+  {
+   "id": "roads-hi-1",
+   "language": "hi",
+   "transcript": "हमारी कॉलोनी की मेन सड़क पर बड़े बड़े गड्ढे हो गए हैं, बारिश के बाद से दो महीने हो गए, रात को बाइक वाले गिर जाते हैं",
+   "expected_category": "roads_potholes",
+   "urgent": false,
+   "said": [
+    "size / danger (accident risk)",
+    "since when"
+   ]
+  },
+  {
+   "id": "roads-ta-1",
+   "language": "ta",
+   "transcript": "தேசிய நெடுஞ்சாலையில் கிருஷ்ணகிரி டோல் கேட் அருகே பெரிய பள்ளம் இருக்கு, இரண்டு வாரத்துல மூணு விபத்து நடந்துருச்சு",
+   "expected_category": "roads_potholes",
+   "urgent": false,
+   "said": [
+    "exact stretch between two landmarks",
+    "size / danger (accident risk)",
+    "since when"
+   ]
+  },
+  {
+   "id": "electricity-hi-1",
+   "language": "hi",
+   "transcript": "इस महीने बिजली का बिल बारह हज़ार आया है जबकि हमेशा आठ सौ के आसपास आता है, मीटर ठीक से नहीं चल रहा लगता है, कंज़्यूमर नंबर 2100456789",
+   "expected_category": "electricity",
+   "urgent": false,
+   "said": [
+    "consumer / account number",
+    "dates and bill amount"
+   ]
+  },
+  {
+   "id": "electricity-mr-1",
+   "language": "mr",
+   "transcript": "आमच्या गावात दररोज सहा ते आठ तास वीज जाते, गेले पंधरा दिवस असं होतंय, ट्रान्सफॉर्मर खराब झालाय असं लोक म्हणतात",
+   "expected_category": "electricity",
+   "urgent": false,
+   "said": [
+    "outage duration"
+   ]
+  },
+  {
+   "id": "electricity-en-1",
+   "language": "en",
+   "transcript": "Power has been cut in our building since yesterday evening, almost 20 hours now, the discom helpline is not picking up, address is 14 Park Street Kolkata",
+   "expected_category": "electricity",
+   "urgent": false,
+   "said": [
+    "address",
+    "outage duration"
+   ]
+  },
+  {
+   "id": "electricity-hi-2",
+   "language": "hi",
+   "transcript": "बिजली के खंभे का तार टूटकर सड़क पर गिरा हुआ है, करंट का खतरा है, बच्चे वहाँ खेलते हैं, गांधी पार्क के पास",
+   "expected_category": "electricity",
+   "also_ok": [
+    "municipal_streetlight"
+   ],
+   "urgent": false,
+   "said": [
+    "address"
+   ],
+   "note": "live wire on the road: DISCOM, though a city may treat it as street-light maintenance"
+  },
+  {
+   "id": "consumer-en-1",
+   "language": "en",
+   "transcript": "I ordered a mixer grinder from an online store for 3499 rupees, order number OD4521, it stopped working in two days and the seller refuses to replace or refund",
+   "expected_category": "consumer",
+   "urgent": false,
+   "said": [
+    "order or invoice number and date",
+    "amount paid",
+    "what went wrong and what you asked for"
+   ]
+  },
+  {
+   "id": "consumer-hi-1",
+   "language": "hi",
+   "transcript": "मैंने दुकान से फ्रिज खरीदा था, वारंटी में है लेकिन सर्विस सेंटर वाले एक महीने से चक्कर लगवा रहे हैं, ठीक नहीं कर रहे",
+   "expected_category": "consumer",
+   "urgent": false,
+   "said": [
+    "what went wrong and what you asked for"
+   ]
+  },
+  {
+   "id": "consumer-ta-1",
+   "language": "ta",
+   "transcript": "நான் ஒரு ஆன்லைன் கடையில் ஷூ ஆர்டர் பண்ணேன், தப்பான சைஸ் வந்துச்சு, ரிட்டர்ன் பண்ணி மூணு வாரம் ஆச்சு, இன்னும் ரீஃபண்ட் வரல, 1800 ரூபாய்",
+   "expected_category": "consumer",
+   "urgent": false,
+   "said": [
+    "amount paid",
+    "what went wrong and what you asked for"
+   ]
+  },
+  {
+   "id": "cyber-hi-1",
+   "language": "hi",
+   "transcript": "कल रात एक आदमी ने बैंक से बोलकर फोन किया और OTP पूछा, मेरे खाते से बीस हज़ार रुपये UPI से कट गए, SBI का खाता है",
+   "expected_category": "cybercrime",
+   "urgent": true,
+   "said": [
+    "date and time of the transaction",
+    "amount and UPI/transaction ID"
+   ]
+  },
+  {
+   "id": "cyber-en-1",
+   "language": "en",
+   "transcript": "I got a WhatsApp message offering a part time job, they made me pay 15000 in tasks and now they have blocked me, I paid through UPI to some account",
+   "expected_category": "cybercrime",
+   "urgent": true,
+   "said": [
+    "amount and UPI/transaction ID"
+   ]
+  },
+  {
+   "id": "cyber-mr-1",
+   "language": "mr",
+   "transcript": "माझं इंस्टाग्राम अकाउंट हॅक झालंय, कोणीतरी माझ्या नावाने मित्रांकडून पैसे मागतोय, आज सकाळपासून",
+   "expected_category": "cybercrime",
+   "urgent": true,
+   "said": []
+  },
+  {
+   "id": "cyber-ta-1",
+   "language": "ta",
+   "transcript": "யாரோ கூரியர் ஆபிஸ்ல இருந்து பேசுறேன்னு சொல்லி ஒரு லிங்க் அனுப்பினாங்க, அதை கிளிக் பண்ணதும் என் அக்கவுண்ட்ல இருந்து 40,000 ரூபாய் போயிடுச்சு, இன்னைக்கு மதியம்",
+   "expected_category": "cybercrime",
+   "urgent": true,
+   "said": [
+    "date and time of the transaction",
+    "amount and UPI/transaction ID"
+   ]
+  },
+  {
+   "id": "cyber-en-2",
+   "language": "en",
+   "transcript": "A man called saying my electricity connection will be cut tonight because the bill is unpaid and asked me to pay on a link, I paid 4999 and now his number is switched off",
+   "expected_category": "cybercrime",
+   "urgent": true,
+   "said": [
+    "amount and UPI/transaction ID"
+   ],
+   "note": "fraud dressed up as an electricity bill: must not go to the DISCOM"
+  },
+  {
+   "id": "police-hi-1",
+   "language": "hi",
+   "transcript": "कल शाम सदर बाज़ार में भीड़ में किसी ने मेरा मोबाइल चुरा लिया, सैमसंग का फोन था, काला रंग",
+   "expected_category": "police",
+   "urgent": true,
+   "said": [
+    "what happened, where, when",
+    "description of accused / item (IMEI for phones)"
+   ]
+  },
+  {
+   "id": "police-en-1",
+   "language": "en",
+   "transcript": "My neighbour threatened to kill me and beat my son with a stick last night over a parking dispute, two other neighbours saw it happen",
+   "expected_category": "police",
+   "urgent": true,
+   "said": [
+    "what happened, where, when",
+    "description of accused / item (IMEI for phones)",
+    "witnesses"
+   ]
+  },
+  {
+   "id": "police-mr-1",
+   "language": "mr",
+   "transcript": "आमच्या घरात काल रात्री चोरी झाली, कपाटातले दागिने आणि रोख पन्नास हजार गेले, आम्ही लग्नाला बाहेरगावी गेलो होतो",
+   "expected_category": "police",
+   "urgent": true,
+   "said": [
+    "what happened, where, when",
+    "description of accused / item (IMEI for phones)"
+   ]
+  },
+  {
+   "id": "scholarship-en-1",
+   "language": "en",
+   "transcript": "My NSP post-matric scholarship for 2025-26 shows approved by the state since September but the money is not credited to my bank account, application id NSP2025XXXX",
+   "expected_category": "scholarship",
+   "urgent": false,
+   "said": [
+    "NSP application ID",
+    "scheme name and academic year",
+    "current status shown on NSP"
+   ]
+  },
+  {
+   "id": "scholarship-hi-1",
+   "language": "hi",
+   "transcript": "मेरी स्कॉलरशिप का फॉर्म छह महीने से इंस्टिट्यूट वेरिफिकेशन पर अटका हुआ है, कॉलेज वाले कहते हैं ऊपर से होगा",
+   "expected_category": "scholarship",
+   "urgent": false,
+   "said": [
+    "current status shown on NSP"
+   ]
+  },
+  {
+   "id": "scholarship-ta-1",
+   "language": "ta",
+   "transcript": "என்னோட ஸ்காலர்ஷிப் பணம் இன்னும் வரல, போன வருஷம் அப்ளை பண்ணேன், காலேஜ்ல கேட்டா வெரிஃபை பண்ணிட்டோம்னு சொல்றாங்க",
+   "expected_category": "scholarship",
+   "urgent": false,
+   "said": [
+    "current status shown on NSP"
+   ]
+  },
+  {
+   "id": "college-en-1",
+   "language": "en",
+   "transcript": "Our hostel mess food has worms and the warden ignores our complaints, this has been going on since August at the engineering college, we already told the warden twice",
+   "expected_category": "college_campus",
+   "urgent": false,
+   "said": [
+    "what happened and dates",
+    "whom you already approached (warden / HoD / grievance cell) and their response"
+   ]
+  },
+  {
+   "id": "college-hi-1",
+   "language": "hi",
+   "transcript": "हमारे कॉलेज में सीनियर्स रोज़ रात को रैगिंग करते हैं, हॉस्टल में जबरदस्ती कमरे में बुलाते हैं, मैं फर्स्ट ईयर बी.टेक में हूँ",
+   "expected_category": "college_campus",
+   "urgent": false,
+   "said": [
+    "institute and course",
+    "what happened and dates"
+   ]
+  },
+  {
+   "id": "college-mr-1",
+   "language": "mr",
+   "transcript": "माझा निकाल चुकीचा लागलाय, एका विषयात गैरहजर दाखवलंय पण मी परीक्षा दिली होती, विद्यापीठ उत्तर देत नाही, बी.कॉम दुसरं वर्ष",
+   "expected_category": "college_campus",
+   "urgent": false,
+   "said": [
+    "institute and course",
+    "what happened and dates",
+    "whom you already approached (warden / HoD / grievance cell) and their response"
+   ]
+  },
+  {
+   "id": "railways-en-1",
+   "language": "en",
+   "transcript": "The AC was not working in coach B3 of train 12951 yesterday, it was very hot the whole night, the attendant did nothing",
+   "expected_category": "railways",
+   "urgent": false,
+   "said": [
+    "train number and date",
+    "coach and berth"
+   ]
+  },
+  {
+   "id": "railways-hi-1",
+   "language": "hi",
+   "transcript": "ट्रेन में हमारी सीट पर दूसरे लोग कब्ज़ा करके बैठे हैं और हटने से मना कर रहे हैं, PNR 4521367890, S5 कोच",
+   "expected_category": "railways",
+   "urgent": false,
+   "said": [
+    "PNR number",
+    "coach and berth"
+   ]
+  },
+  {
+   "id": "railways-ta-1",
+   "language": "ta",
+   "transcript": "ரயில்ல டாய்லெட் ரொம்ப அசுத்தமா இருக்கு, தண்ணியே இல்ல, சென்னை எக்ஸ்பிரஸ், S7 கோச், இப்போ விழுப்புரம் தாண்டி போயிட்டு இருக்கோம்",
+   "expected_category": "railways",
+   "urgent": false,
+   "said": [
+    "coach and berth",
+    "station / location on the route"
+   ]
+  },
+  {
+   "id": "banking-en-1",
+   "language": "en",
+   "transcript": "I tried to withdraw 10000 from an ATM on 12 November, the cash did not come out but my account was debited, the bank has not reversed it even after 10 days",
+   "expected_category": "banking",
+   "urgent": false,
+   "said": [
+    "transaction ID, date, amount"
+   ]
+  },
+  {
+   "id": "banking-hi-1",
+   "language": "hi",
+   "transcript": "UPI से दुकानदार को पैसे भेजे, मेरे खाते से कट गए पर उसके पास पहुँचे नहीं, चार दिन हो गए, बैंक वाले कुछ नहीं कर रहे",
+   "expected_category": "banking",
+   "urgent": false,
+   "said": [],
+   "note": "failed UPI transfer, not fraud: bank, then RBI Ombudsman"
+  },
+  {
+   "id": "banking-mr-1",
+   "language": "mr",
+   "transcript": "लोन रिकव्हरी एजंट रोज फोन करून धमक्या देतात, घरी येऊन शिवीगाळ करतात, मी हप्ते भरतोय तरी",
+   "expected_category": "banking",
+   "also_ok": [
+    "police"
+   ],
+   "urgent": false,
+   "said": [],
+   "note": "recovery-agent harassment: bank / RBI; threats can also go to police"
+  },
+  {
+   "id": "ration-hi-1",
+   "language": "hi",
+   "transcript": "राशन वाला दो महीने से गेहूँ नहीं दे रहा, कहता है ऊपर से नहीं आया, अंगूठा लगवा लेता है लेकिन राशन नहीं देता",
+   "expected_category": "ration_pds",
+   "urgent": false,
+   "said": [
+    "what was denied and when"
+   ]
+  },
+  {
+   "id": "ration-mr-1",
+   "language": "mr",
+   "transcript": "माझं रेशन कार्ड तीन महिन्यांपूर्वी अर्ज केलं होतं, अजून मिळालं नाही, तहसील ऑफिसमध्ये रोज चकरा मारतोय",
+   "expected_category": "ration_pds",
+   "urgent": false,
+   "said": [
+    "what was denied and when"
+   ]
+  },
+  {
+   "id": "ration-ta-1",
+   "language": "ta",
+   "transcript": "ரேஷன் கடையில அரிசி கொடுக்கல, கடை வாரத்துல ரெண்டு நாள் தான் திறக்குறாங்க, கடை எண் 112",
+   "expected_category": "ration_pds",
+   "urgent": false,
+   "said": [
+    "fair price shop name/number",
+    "what was denied and when"
+   ]
+  },
+  {
+   "id": "pension-hi-1",
+   "language": "hi",
+   "transcript": "मेरी माँ की विधवा पेंशन चार महीने से नहीं आई है, पहले हर महीने आती थी, बैंक वाले कहते हैं ऊपर से नहीं आई",
+   "expected_category": "pension_welfare",
+   "urgent": false,
+   "said": [
+    "scheme name",
+    "last payment received date"
+   ]
+  },
+  {
+   "id": "pension-en-1",
+   "language": "en",
+   "transcript": "I have not received the last two PM Kisan installments, my registration number is UP1234567, the status shows payment pending",
+   "expected_category": "pension_welfare",
+   "urgent": false,
+   "said": [
+    "scheme name",
+    "registration / beneficiary ID",
+    "last payment received date"
+   ]
+  },
+  {
+   "id": "pension-ta-1",
+   "language": "ta",
+   "transcript": "என் அப்பாவுக்கு முதியோர் உதவித்தொகை மூணு மாசமா வரல, அவருக்கு எழுபத்தி அஞ்சு வயசு",
+   "expected_category": "pension_welfare",
+   "urgent": false,
+   "said": [
+    "scheme name",
+    "last payment received date"
+   ]
+  },
+  {
+   "id": "rti-en-1",
+   "language": "en",
+   "transcript": "I want to know why my ration card application was rejected and get a copy of the inspector's report from the district supply office",
+   "expected_category": "rti",
+   "also_ok": [
+    "ration_pds"
+   ],
+   "urgent": false,
+   "said": [
+    "department / office",
+    "exact information sought (specific, dated)"
+   ],
+   "note": "asks for information and a copy: RTI, though a ration complaint is also reasonable"
+  },
+  {
+   "id": "rti-hi-1",
+   "language": "hi",
+   "transcript": "मुझे नगर निगम से जानकारी चाहिए कि हमारी सड़क के लिए पिछले साल कितना पैसा मंज़ूर हुआ और ठेका किसको मिला",
+   "expected_category": "rti",
+   "urgent": false,
+   "said": [
+    "department / office",
+    "exact information sought (specific, dated)"
+   ],
+   "note": "mentions a road but asks for information: RTI"
+  },
+  {
+   "id": "rti-mr-1",
+   "language": "mr",
+   "transcript": "मला ग्रामपंचायतीकडून माहिती हवी आहे की गावातल्या विहिरीच्या कामावर किती खर्च झाला, माहितीच्या अधिकाराखाली अर्ज करायचा आहे",
+   "expected_category": "rti",
+   "urgent": false,
+   "said": [
+    "department / office",
+    "exact information sought (specific, dated)"
+   ]
+  },
+  {
+   "id": "cpgrams-en-1",
+   "language": "en",
+   "transcript": "My passport application has been pending for police verification for two months, application number is PA123456, the passport office is not giving any update",
+   "expected_category": "general_cpgrams",
+   "urgent": false,
+   "said": [
+    "department and office location",
+    "application / reference number",
+    "dates"
+   ]
+  },
+  {
+   "id": "cpgrams-hi-1",
+   "language": "hi",
+   "transcript": "जाति प्रमाण पत्र के लिए तहसील में तीन महीने पहले आवेदन किया था, अभी तक नहीं बना, बाबू पैसे माँग रहा है",
+   "expected_category": "general_cpgrams",
+   "urgent": false,
+   "said": [
+    "department and office location",
+    "dates",
+    "what you expected and what happened"
+   ]
+  },
+  {
+   "id": "cpgrams-ta-1",
+   "language": "ta",
+   "transcript": "என் ஆதார் கார்டுல பிறந்த தேதி தப்பா இருக்கு, மூணு தடவை திருத்த அப்ளை பண்ணேன், ஒவ்வொரு தடவையும் ரிஜெக்ட் ஆகுது",
+   "expected_category": "general_cpgrams",
+   "urgent": false,
+   "said": [
+    "what you expected and what happened"
+   ]
+  },
+  {
+   "id": "traffic-en-1",
+   "language": "en",
+   "transcript": "I got an e-challan for jumping a red light in Pune on 3 November, but my car was parked at home in Mumbai that day, the number plate in the photo is different, vehicle MH02AB1234",
+   "expected_category": "traffic_challan",
+   "urgent": false,
+   "said": [
+    "vehicle registration number",
+    "date, time and place shown on the challan",
+    "offence shown",
+    "why it is wrong (not there / already paid / different vehicle)"
+   ]
+  },
+  {
+   "id": "traffic-hi-1",
+   "language": "hi",
+   "transcript": "मेरी स्कूटी का चालान बिना हेलमेट का कटा है, लेकिन फोटो में कोई और गाड़ी है, चालान नंबर DL1234567",
+   "expected_category": "traffic_challan",
+   "urgent": false,
+   "said": [
+    "challan number",
+    "offence shown",
+    "why it is wrong (not there / already paid / different vehicle)"
+   ]
+  },
+  {
+   "id": "traffic-ta-1",
+   "language": "ta",
+   "transcript": "எனக்கு ஓவர் ஸ்பீடுன்னு ஃபைன் மெசேஜ் வந்திருக்கு, ஆனா அந்த நாள் நான் ஊருலயே இல்ல, வண்டி நம்பர் TN 09 AB 4567",
+   "expected_category": "traffic_challan",
+   "urgent": false,
+   "said": [
+    "vehicle registration number",
+    "offence shown",
+    "why it is wrong (not there / already paid / different vehicle)"
+   ]
+  },
+  {
+   "id": "insurance-en-1",
+   "language": "en",
+   "transcript": "My father's health insurance claim for his heart surgery was rejected saying pre-existing disease, the policy was bought five years ago from Star Health, claim amount 2.4 lakh",
+   "expected_category": "insurance",
+   "urgent": false,
+   "said": [
+    "insurance company name",
+    "what was refused or delayed, and the amount"
+   ]
+  },
+  {
+   "id": "insurance-hi-1",
+   "language": "hi",
+   "transcript": "गाड़ी का एक्सीडेंट हुआ था, बीमा कंपनी दो महीने से क्लेम पास नहीं कर रही, हर बार नया कागज़ माँगते हैं",
+   "expected_category": "insurance",
+   "urgent": false,
+   "said": []
+  },
+  {
+   "id": "insurance-mr-1",
+   "language": "mr",
+   "transcript": "हॉस्पिटलने कॅशलेस नाकारलं, विमा कंपनी म्हणते पॉलिसी लॅप्स झाली पण मी प्रीमियम वेळेवर भरला होता",
+   "expected_category": "insurance",
+   "urgent": false,
+   "said": [
+    "what was refused or delayed, and the amount"
+   ]
+  },
+  {
+   "id": "telecom-en-1",
+   "language": "en",
+   "transcript": "Airtel network has been completely gone in our society in Wakad for two weeks, no calls go through and mobile data does not work, I complained and got docket number 778812 but nothing happened",
+   "expected_category": "telecom",
+   "urgent": false,
+   "said": [
+    "operator name",
+    "docket number from the operator",
+    "problem: no network / billing / porting / spam",
+    "since when and where"
+   ]
+  },
+  {
+   "id": "telecom-hi-1",
+   "language": "hi",
+   "transcript": "रोज़ दस बारह स्पैम कॉल आते हैं लोन और क्रेडिट कार्ड के लिए, DND चालू है फिर भी",
+   "expected_category": "telecom",
+   "urgent": false,
+   "said": [
+    "problem: no network / billing / porting / spam"
+   ]
+  },
+  {
+   "id": "telecom-ta-1",
+   "language": "ta",
+   "transcript": "என் போர்ட் ரிக்வெஸ்ட் பத்து நாளா பெண்டிங்ல இருக்கு, ஜியோல இருந்து BSNL க்கு மாத்த சொன்னேன், இன்னும் ஆகல",
+   "expected_category": "telecom",
+   "urgent": false,
+   "said": [
+    "operator name",
+    "problem: no network / billing / porting / spam"
+   ]
+  }
+ ]
+}

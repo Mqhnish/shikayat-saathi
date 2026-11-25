@@ -6,3 +6,5 @@ __pycache__/
 samconfig.toml
 .env*
 frontend/config.js.bak
+eval-results/
+drive-folder/
