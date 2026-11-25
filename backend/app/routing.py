@@ -47,50 +47,72 @@ ROUTE_CUES = {
     "roads_potholes": ("खड्ड", "சாலை", "குழி"),
     "consumer": ("वापस", "खराब सामान", "वारंटी", "सर्विस सेंटर", "பொருள்", "பணத்தை திருப்பி", "ரீஃபண்ட்"),
     "police": ("चुरा", "धमकी", "திருட", "மிரட்ட", "threatening", "threatened"),
-    "scholarship": ("शिष्यवृत्ती", "உதவித்தொகை", "ஸ்காலர்ஷிப்"),
+    "scholarship": ("शिष्यवृत्ती", "கல்வி உதவித்தொகை", "ஸ்காலர்ஷிப்"),  # bare உதவித்தொகை is any grant/stipend
     "college_campus": ("रैगिंग", "रॅगिंग", "விடுதி", "महाविद्यालय", "विद्यापीठ", "परीक्षा", "निकाल"),
     "railways": ("ரயில்", "रेल्वे"),
     "ration_pds": ("रेशन", "ரேஷன்"),
-    "pension_welfare": ("पेन्शन", "ஓய்வூதியம்", "முதியோர்"),
+    "pension_welfare": ("पेन्शन", "ஓய்வூதியம்", "முதியோர்", "முதியோர் உதவித்தொகை"),  # TN name for old-age pension
     "banking": ("बँक", "வங்கி", "यूपीआई", "यूपीआय", "लोन", "रिकव्हरी", "रिकवरी"),
     "rti": ("आरटीआई", "आरटीआय", "माहिती अधिकार", "माहितीच्या अधिकार", "जानकारी चाहिए", "தகவல் அறியும்"),
     "traffic_challan": ("அபராதம்", "ஓவர் ஸ்பீட்", "ஃபைன்"),
     "insurance": ("विमा", "காப்பீடு"),
+    "telecom": ("spam", "dnd", "telemarketing", "call drop", "no signal", "स्पैम", "नेटवर्क", "நெட்வொர்க்"),
 }
+
+# Naming the RTI Act is unambiguous; other information requests only add evidence.
+RTI_EXPLICIT = ("rti", "right to information", "आरटीआई", "आरटीआय", "सूचना का अधिकार", "माहिती अधिकार",
+                "माहितीच्या अधिकार", "தகவல் அறியும்")
+FRAUD_WORDS = ("scam", "fraud", "phishing", "hacked", "fake call", "fake profile", "फसवणूक", "ठगी", "धोखाधड़ी",
+               "फर्जी", "हॅक", "மோசடி")
+# Someone posing as an official or company: "pretending to be from", "claiming to be", "बैंक से बोलकर".
+IMPERSONATION = re.compile(r"(?:pretend\w*|posing|claim(?:ing|ed)?\s+to\s+be|said\s+(?:he|she|they)\s+(?:was|were|is|are))"
+                           r"\s+(?:to\s+be\s+)?(?:from|an?|the|as)\b|से\s+बोल(?:कर|रहा|रही)|இருந்து\s+பேசு")
+FAKE_CONTACT = re.compile(r"\bfake\s+(?:\w+\s+){0,2}(?:call|caller|message|sms|support|customer care|officer|agent|"
+                          r"website|app|profile|link|job)\b")
+LINK_OR_OTP = ("link", "otp", "लिंक", "ओटीपी", "லிங்க்", "ஓடிபி")
+MONEY_LOST = re.compile(r"debited|deducted|\blost\b|went (?:from|out)|taken from|कट (?:गए|गया|गई)|निकल (?:गए|गया)|"
+                        r"कापले|गेले|போயி|போச்சு|எடுத்துட்ட")
+PAYMENT_WORDS = ("upi", "यूपीआई", "यूपीआय", "transaction", "neft", "imps", "money transfer", "bank transfer",
+                 "transferred", "debited", "deducted")
+PAYMENT_FAILED = re.compile(r"fail|pending|not (?:received|credited|reversed)|no cash|cash (?:not|nahi)|"
+                            r"नहीं (?:आया|मिला)|पहुँचे नहीं|नाही")
 
 
 def keyword_route(text: str) -> dict[str, Any]:
-    """Conservative intent routing when Bedrock is unavailable; not a substitute for live evaluation."""
+    """Conservative intent routing when Bedrock is unavailable; not a substitute for live evaluation.
+
+    Every signal adds to a category's score instead of short-circuiting, so one ambiguous word ("claim", "fraud",
+    "recharge", "transfer") cannot override clear evidence for another category. Only naming the RTI Act decides
+    the route on its own."""
     t = text.casefold()
+    if any(_keyword_hit(k, t) for k in RTI_EXPLICIT):
+        return category_by_id("rti")
     records_request = (any(_keyword_hit(k, t) for k in ("copy of", "copies of"))
                        and bool(re.search(r"inspector|government|municipal|district|panchayat|public (?:office|records)|tender|sanction", t)))
-    if records_request or any(_keyword_hit(k, t) for k in ("rti", *ROUTE_CUES["rti"])):
-        return category_by_id("rti")
-    fraud = ("scam", "fraud", "phishing", "hacked", "fake call", "फसवणूक", "ठगी", "धोखाधड़ी", "हॅक", "மோசடி")
-    impersonation = re.search(r"(?:fake|pretend\w*|claim\w*)[^.!?]{0,90}(?:bank|support|electricity)|(?:bank|electricity)[^.!?]{0,90}(?:fake|pretend\w*)", t)
-    suspicious_payment = (
-        re.search(r"(?:pay|paid)[^.!?]{0,60}(?:link|tasks)|(?:link|tasks)[^.!?]{0,60}(?:paid|pay)", t)
-        and re.search(r"(?:blocked|switched off|fake|stole|scam|fraud)", t)
-    )
-    tamil_link_loss = "லிங்க்" in t and "அக்கவுண்" in t and "போயி" in t
-    if any(_keyword_hit(k, t) for k in fraud) or impersonation or suspicious_payment or tamil_link_loss:
-        return category_by_id("cybercrime")
-    if "முதியோர்" in t:
-        return category_by_id("pension_welfare")
-    if any(_keyword_hit(k, t) for k in ("recharge", "रिचार्ज", "call drop", "no signal", "postpaid", "broadband", "dnd", "spam call")):
-        return category_by_id("telecom")
-    # UPI alone describes a payment method, not necessarily a crime.
-    payment = any(_keyword_hit(k, t) for k in ("upi", "यूपीआई", "यूपीआय", "transaction", "transfer"))
-    payment = payment or (_keyword_hit("atm", t) and bool(re.search(r"cash|पैस", t)))
-    if payment and re.search(r"fail|pending|not (?:received|credited|reversed)|no cash|cash (?:not|nahi)|नहीं (?:आया|मिला)|पहुँचे नहीं|नाही", t):
-        return category_by_id("banking")
+    cheated = bool(re.search(r"blocked|switched off|fake|stole|scam|fraud|not reachable", t))
+    suspicious_payment = bool(
+        re.search(r"(?:pay|paid)[^.!?]{0,60}(?:link|tasks)|(?:link|tasks)[^.!?]{0,60}(?:paid|pay)", t)) and cheated
+    link_loss = any(_keyword_hit(k, t) for k in LINK_OR_OTP) and bool(MONEY_LOST.search(t))
+    fake_contact = bool(FAKE_CONTACT.search(t))
+    strong_fraud = bool(IMPERSONATION.search(t)) or suspicious_payment or link_loss or fake_contact
+    # A payment method or a debit is not evidence of fraud by itself.
+    payment = any(_keyword_hit(k, t) for k in PAYMENT_WORDS)
+    payment = payment or (_keyword_hit("atm", t) and bool(re.search(r"cash|withdraw|पैस", t)))
+    failed_payment = payment and bool(PAYMENT_FAILED.search(t)) and not strong_fraud
+
     best, best_score = None, 0
     for c in knowledge()["categories"]:
         score = sum(2 if " " in k else 1 for k in c["keywords"] if _keyword_hit(k, t)
                     and not (c["id"] == "rti" and k in {"copy of", "copies of"} and not records_request))
         score += sum(3 for k in ROUTE_CUES.get(c["id"], ()) if _keyword_hit(k, t))
-        if c["id"] == "cybercrime" and payment:
-            score -= 1  # a lone UPI mention is not evidence of fraud
+        if c["id"] == "cybercrime":
+            score += 6 if strong_fraud else 0
+            score += 1 if any(_keyword_hit(k, t) for k in FRAUD_WORDS) else 0
+            score -= 1 if payment and not strong_fraud else 0
+        elif c["id"] == "banking" and failed_payment:
+            score += 5
+        elif c["id"] == "rti" and records_request:
+            score += 4
         if score > best_score:
             best, best_score = c, score
     return best or category_by_id("general_cpgrams")

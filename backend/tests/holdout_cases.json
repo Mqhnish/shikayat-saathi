@@ -1,0 +1,30 @@
+{
+ "$comment": "Held-out routing check for the offline keyword fallback. Synthetic sentences written on 25 Nov 2026 after the 60-case development set was tuned and before any further routing change. Do not add routing cues or keywords based on these sentences; if a change is made because of one, move that sentence to a regression test and write new held-out cases.",
+ "version": "2026-11-25",
+ "cases": [
+  {"id": "ho-en-water", "language": "en", "expected_category": "municipal_water", "transcript": "Our society has been getting brown, smelly tap water since the weekend and people are falling sick"},
+  {"id": "ho-en-telecom", "language": "en", "expected_category": "telecom", "transcript": "Vodafone Idea charged me for a roaming pack I never activated, the postpaid bill is 1200 extra"},
+  {"id": "ho-en-scholarship", "language": "en", "expected_category": "scholarship", "transcript": "The minority pre-matric scholarship for my daughter was rejected on the portal saying bank details mismatch"},
+  {"id": "ho-en-railways", "language": "en", "expected_category": "railways", "also_ok": ["police"], "transcript": "My luggage was stolen from the sleeper coach between Itarsi and Bhopal on train 12627"},
+  {"id": "ho-en-consumer", "language": "en", "expected_category": "consumer", "transcript": "The gas agency delivery man charges 50 rupees extra on every cylinder, more than the printed bill"},
+  {"id": "ho-en-traffic", "language": "en", "expected_category": "traffic_challan", "transcript": "Got a no parking fine message for a car I sold last year, the challan is still in my name"},
+  {"id": "ho-hi-electricity", "language": "hi", "expected_category": "electricity", "transcript": "हमारे गाँव में तीन दिन से लाइट नहीं है, ट्रांसफार्मर जल गया है और बिजली विभाग वाले आ ही नहीं रहे"},
+  {"id": "ho-hi-cyber", "language": "hi", "expected_category": "cybercrime", "transcript": "किसी ने मेरे नाम से फर्जी फेसबुक प्रोफाइल बनाकर रिश्तेदारों से पैसे माँगे"},
+  {"id": "ho-hi-pension", "language": "hi", "expected_category": "pension_welfare", "transcript": "पापा की वृद्धावस्था पेंशन पिछले छह महीने से खाते में नहीं आई"},
+  {"id": "ho-hi-roads", "language": "hi", "expected_category": "roads_potholes", "transcript": "मेन रोड पर नाली का ढक्कन टूटा पड़ा है, कल एक बच्चा गिरते गिरते बचा"},
+  {"id": "ho-hi-insurance", "language": "hi", "expected_category": "insurance", "transcript": "LIC की पॉलिसी मैच्योर हो गई पर पैसा तीन महीने से नहीं मिला"},
+  {"id": "ho-hi-cpgrams", "language": "hi", "expected_category": "general_cpgrams", "transcript": "पासपोर्ट ऑफिस में दो बार गया, अपॉइंटमेंट के बाद भी फाइल आगे नहीं बढ़ी"},
+  {"id": "ho-mr-garbage", "language": "mr", "expected_category": "municipal_garbage", "transcript": "आमच्या सोसायटीसमोर आठ दिवसांपासून कचऱ्याचा ढीग पडलाय, कोणी उचलत नाही"},
+  {"id": "ho-mr-police", "language": "mr", "expected_category": "police", "transcript": "काल रात्री माझी दुचाकी इमारतीखालून चोरीला गेली"},
+  {"id": "ho-mr-scholarship", "language": "mr", "expected_category": "scholarship", "transcript": "माझी शिष्यवृत्ती अजून खात्यात जमा झाली नाही, कॉलेजने अर्ज पुढे पाठवला आहे"},
+  {"id": "ho-mr-telecom", "language": "mr", "expected_category": "telecom", "transcript": "माझ्या मोबाईलला गेले चार दिवस नेटवर्कच नाही, जिओच्या दुकानात सांगितलं तरी काही झालं नाही"},
+  {"id": "ho-mr-consumer", "language": "mr", "expected_category": "consumer", "transcript": "ऑनलाइन मागवलेला मोबाईल खराब निघाला, कंपनी बदलून देत नाही"},
+  {"id": "ho-mr-banking", "language": "mr", "expected_category": "banking", "transcript": "बँकेने माझ्या खात्यातून कारण न सांगता दोन हजार रुपये चार्ज म्हणून कापले"},
+  {"id": "ho-ta-water", "language": "ta", "expected_category": "municipal_water", "transcript": "எங்க ஏரியாவுல பத்து நாளா குழாய்ல தண்ணி வரல"},
+  {"id": "ho-ta-electricity", "language": "ta", "expected_category": "electricity", "transcript": "நேத்து ராத்திரியில இருந்து கரண்ட் இல்ல, EB ஆபிஸ்க்கு போன் பண்ணா யாரும் எடுக்கல"},
+  {"id": "ho-ta-police", "language": "ta", "expected_category": "police", "transcript": "என் வீட்டு முன்னாடி நிறுத்தியிருந்த பைக்கை யாரோ திருடிட்டாங்க"},
+  {"id": "ho-ta-railways", "language": "ta", "expected_category": "railways", "transcript": "ரயில்ல கொடுத்த சாப்பாடு கெட்டுப்போயிருந்தது, PNR என் கிட்ட இருக்கு"},
+  {"id": "ho-ta-ration", "language": "ta", "expected_category": "ration_pds", "transcript": "ரேஷன் கார்டுல என் பெயர் சேர்க்க ஆறு மாசம் முன்னாடி அப்ளை பண்ணேன், இன்னும் ஆகல"},
+  {"id": "ho-ta-college", "language": "ta", "expected_category": "college_campus", "transcript": "ஹாஸ்டல்ல சீனியர்ஸ் ராகிங் பண்றாங்க, வார்டன் கிட்ட சொன்னாலும் கண்டுக்கல"}
+ ]
+}
