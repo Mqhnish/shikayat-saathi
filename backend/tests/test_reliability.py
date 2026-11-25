@@ -160,3 +160,33 @@ def test_fallback_does_not_treat_service_payments_or_landmarks_as_bank_disputes(
 
 def test_copy_of_invoice_is_not_an_information_request():
     assert routing.keyword_route("The shop refused my refund despite a copy of the invoice")["id"] == "consumer"
+
+
+def test_aws_calls_fit_inside_the_http_api_30_second_window():
+    handlers._clients.clear()
+    try:
+        bedrock = handlers.client("bedrock-runtime", "us-east-1").meta.config
+        translate = handlers.client("translate", "ap-south-1").meta.config
+    finally:
+        handlers._clients.clear()
+    assert bedrock.retries["total_max_attempts"] == 1
+    assert bedrock.connect_timeout + bedrock.read_timeout <= 20
+    assert translate.read_timeout <= 6 and translate.retries["total_max_attempts"] <= 2
+    assert handlers.REQUEST_BUDGET_S < 30
+
+
+def test_slow_model_still_returns_labelled_fallback_and_skips_optional_translation(store, monkeypatch):
+    clock = {"now": 1_000_000.0}
+    monkeypatch.setattr(handlers.time, "time", lambda: clock["now"])
+
+    def slow_bedrock(*_a, **_k):
+        clock["now"] += 20  # e.g. a read timeout after 18 s
+        return None
+
+    calls = []
+    monkeypatch.setattr(handlers, "_route_with_bedrock", slow_bedrock)
+    monkeypatch.setattr(handlers, "_translate", lambda text, lang: calls.append("to-" + lang) or "x")
+    monkeypatch.setattr(handlers, "_translate_to_en", lambda text, lang: calls.append("to-en") or None)
+    result = submit({"transcript": "कचरा पाँच दिन से नहीं उठा, गली नंबर 4", "language": "hi"})
+    assert result["fallback"] is True and result["complaint_en"]
+    assert calls == [] and result["complaint_user_lang"] == ""

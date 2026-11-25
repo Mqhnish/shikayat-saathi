@@ -99,7 +99,7 @@ Resources:
     Properties:
       CodeUri: backend/
       Handler: app.handlers.draft
-      Timeout: 60
+      Timeout: 29   # HTTP API waits at most 30 s; handlers.REQUEST_BUDGET_S keeps the work inside that
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref CasesTable }
         - Statement:

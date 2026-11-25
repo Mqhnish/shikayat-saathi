@@ -24,6 +24,7 @@ from decimal import Decimal
 from typing import Any
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 from . import routing
@@ -39,12 +40,27 @@ TRANSCRIBE_LANGS = ["hi-IN", "en-IN", "mr-IN", "ta-IN", "te-IN", "bn-IN", "gu-IN
 
 _clients: dict[str, Any] = {}
 
+# API Gateway HTTP APIs stop waiting for an integration after 30 s, and that limit cannot be raised
+# (https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-quotas.html). botocore's defaults
+# (60 s read timeout, retries) could spend all of it on one slow Bedrock call, so the caller would get a gateway
+# error instead of the labelled fallback. Bound every call so /draft always answers within the window.
+REQUEST_BUDGET_S = 26
+_CLIENT_CONFIG = {
+    "bedrock-runtime": Config(connect_timeout=3, read_timeout=15, retries={"total_max_attempts": 1, "mode": "standard"}),
+}
+_DEFAULT_CONFIG = Config(connect_timeout=3, read_timeout=6, retries={"total_max_attempts": 2, "mode": "standard"})
+
 
 def client(name: str, region: str | None = None):
     key = f"{name}:{region or ''}"
     if key not in _clients:
-        _clients[key] = boto3.client(name, region_name=region) if region else boto3.client(name)
+        config = _CLIENT_CONFIG.get(name, _DEFAULT_CONFIG)
+        _clients[key] = boto3.client(name, region_name=region, config=config) if region else boto3.client(name, config=config)
     return _clients[key]
+
+
+def _time_left(t0: float) -> float:
+    return REQUEST_BUDGET_S - (time.time() - t0)
 
 
 # ---------- helpers ----------
@@ -193,15 +209,17 @@ def draft(event, _ctx=None):
             result = None
     if result is None:
         lang = lang_hint if lang_hint in routing.SUPPORTED_LANGS else None
-        transcript_en = _translate_to_en(transcript, lang) if lang and lang != "en" else None
+        # Translating first improves keyword routing, but only if there is time for it.
+        transcript_en = _translate_to_en(transcript, lang) if lang and lang != "en" and _time_left(t0) > 8 else None
         result = routing.fallback_result(transcript, lang_hint, prior, transcript_en)
     result = routing.enrich(result)
     if result["language"] not in {"hi", "en"}:
         # Only translate the trusted summary, never accept model-written routing advice.
-        translated = _translate(result["summary_user_lang"], result["language"])
+        translated = _translate(result["summary_user_lang"], result["language"]) if _time_left(t0) > 8 else ""
         if translated:
             result["summary_user_lang"] = translated
-    result["complaint_user_lang"] = _translate(result["complaint_en"], result["language"])
+    # The English letter is always returned; the translated copy is skipped rather than risking the gateway timeout.
+    result["complaint_user_lang"] = _translate(result["complaint_en"], result["language"]) if _time_left(t0) > 8 else ""
     result["case_id"] = case_id
     result["case_token"] = token
     result["answers"] = prior
