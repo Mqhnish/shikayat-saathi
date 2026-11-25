@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app import routing  # noqa: E402
+from app import handlers  # noqa: E402
 
 REAL = "--real" in sys.argv
 FRONTEND = ROOT / "frontend"
@@ -37,6 +38,26 @@ EN_GLOSS = {
         "The street lights on the road from Rajiv Chowk to the temple have been off for a week. It is very dark at night. Pole number 42",
 }
 FAKE_TRANSCRIPT = "हमारे मोहल्ले में तीन दिन से कचरा नहीं उठा है, सेक्टर 12 नोएडा, स्कूल के पास"
+
+
+def save_local_case(cid, result):
+    CASES[cid] = dict(result)
+    return True
+
+
+def owned_local_case(cid, token):
+    item = CASES.get(cid)
+    if not item or not token or not handlers.hmac.compare_digest(item["case_token"], token):
+        return None
+    return {k: v for k, v in item.items() if k != "case_token"}
+
+
+if not REAL:
+    handlers._route_with_bedrock = lambda *args: None
+    handlers._translate = lambda text, lang: text if lang == "en" else ""
+    handlers._translate_to_en = lambda text, lang: EN_GLOSS.get(text)
+    handlers._save_case = save_local_case
+    handlers._owned_case = owned_local_case
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -70,19 +91,22 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         p = urlparse(self.path).path
+        if p == "/status":
+            return self._json(200, {"demo": True, "mode": "real-draft" if REAL else "mock"})
         if p.startswith("/api/transcribe/"):
             job = p.rsplit("/", 1)[-1]
             done = time.time() - JOBS.get(job, time.time()) > 2.5
             return self._json(200, {"job": job, "status": "completed", "transcript": FAKE_TRANSCRIPT, "language": "hi"} if done else {"job": job, "status": "in_progress"})
         if p.startswith("/api/case/"):
-            c = CASES.get(p.rsplit("/", 1)[-1])
-            return self._json(200, c) if c else self._json(404, {"error": "not found"})
+            r = handlers.get_case({"pathParameters": {"id": p.rsplit("/", 1)[-1]}, "headers": dict(self.headers)})
+            return self._json(r["statusCode"], json.loads(r["body"]))
         if p == "/api/stats":
             by_cat, by_lang = {}, {}
             for c in CASES.values():
                 by_cat[c["category_id"]] = by_cat.get(c["category_id"], 0) + 1
                 by_lang[c["language"]] = by_lang.get(c["language"], 0) + 1
-            return self._json(200, {"total": len(CASES), "by_category": by_cat, "by_language": by_lang, "median_ms": 1800 if CASES else None})
+            elapsed = sorted(c["elapsed_ms"] for c in CASES.values())
+            return self._json(200, {"total": len(CASES), "by_category": by_cat, "by_language": by_lang, "median_ms": elapsed[len(elapsed)//2] if elapsed else None})
         if p == "/mock-upload":
             self.send_response(200); self.end_headers(); return
         return super().do_GET()
@@ -96,25 +120,10 @@ class Handler(SimpleHTTPRequestHandler):
             job = "mock-" + uuid.uuid4().hex[:6]; JOBS[job] = time.time()
             return self._json(202, {"job": job})
         if p == "/api/draft":
-            transcript = (body.get("transcript") or "").strip()
-            if len(transcript) < 5:
-                return self._json(400, {"error": "transcript too short"})
-            t0 = time.time()
-            if REAL:
-                from app import handlers
-                r = handlers.draft({"body": json.dumps(body)})
-                res = json.loads(r["body"])
-            else:
-                time.sleep(1.2)  # feel the "thinking"
-                en = None if not routing.re.search(r"[ऀ-ॿ]", transcript) else EN_GLOSS.get(transcript.strip())
-                res = routing.enrich(routing.fallback_result(transcript, body.get("language"), body.get("answers"), en))
-                res["fallback"] = False  # the mock's rule draft is the demo; UI shouldn't warn
-                res["complaint_user_lang"] = ""  # AWS Translate only runs on the real stack
-                res["case_id"] = body.get("case_id") or uuid.uuid4().hex[:10]
-                res["elapsed_ms"] = int((time.time() - t0) * 1000)
-                res["transcript"] = transcript
-            CASES[res["case_id"]] = res
-            return self._json(200, res)
+            r = handlers.draft({"body": json.dumps(body), "headers": dict(self.headers)})
+            res = json.loads(r["body"])
+            res["demo"] = True
+            return self._json(r["statusCode"], res)
         if p == "/api/speak":
             return self._json(503, {"error": "speech is only available on AWS (Polly)"})
         return self._json(404, {"error": "unknown"})
@@ -131,4 +140,4 @@ if __name__ == "__main__":
     Handler.do_POST = lambda self: (rewrite(self), orig_do_POST(self))[1]
     Handler.do_GET = lambda self: (rewrite(self), orig_do_GET(self))[1]
     print(f"Shikayat Saathi local dev → http://localhost:{port}  ({'REAL AWS handlers' if REAL else 'mock API'})")
-    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

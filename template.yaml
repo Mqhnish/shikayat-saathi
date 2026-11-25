@@ -3,7 +3,7 @@ Transform: AWS::Serverless-2016-10-31
 Description: >
   Shikayat Saathi — voice-first civic grievance assistant for India (Campus to Cloud Hackathon, Techfest 2026-27).
   Static PWA on S3 + CloudFront; HTTP API + Lambda; Transcribe, Bedrock, Translate, Polly; DynamoDB for cases.
-  Everything here fits the AWS Free Tier except Bedrock, which bills per token (a few paise per complaint).
+  Charges depend on usage, region and account eligibility; configure a budget before deployment.
 
 Parameters:
   BedrockModelId:
@@ -66,7 +66,7 @@ Resources:
       CorsConfiguration:
         AllowOrigins: ['*']
         AllowMethods: [GET, POST, OPTIONS]
-        AllowHeaders: ['content-type']
+        AllowHeaders: ['content-type', 'x-case-token']
 
   UploadUrlFunction:
     Type: AWS::Serverless::Function

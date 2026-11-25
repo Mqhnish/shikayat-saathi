@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -24,12 +25,72 @@ def category_by_id(cid: str) -> dict[str, Any] | None:
     return next((c for c in knowledge()["categories"] if c["id"] == cid), None)
 
 
+def _keyword_hit(keyword: str, text: str) -> bool:
+    # Latin substrings such as 'fir' in 'first' and 'pan' in 'company' are not intent.
+    pattern = re.escape(keyword.lower())
+    if keyword.isascii():
+        pattern = r"(?<![a-z0-9])" + pattern + r"s?(?![a-z0-9])"
+    if keyword.isascii():
+        return bool(re.search(pattern, text))
+    # Native-script stems may take suffixes, but must not start inside another word
+    # (e.g. लोन inside कॉलोनी). Combining marks are part of the preceding word too.
+    return any(m.start() == 0 or unicodedata.category(text[m.start() - 1])[0] not in "LMN"
+               for m in re.finditer(pattern, text))
+
+
+# Intent cues supplement the KB keywords; these are routing hints, never channels.
+ROUTE_CUES = {
+    "electricity": ("power supply", "no power", "live wire", "exposed wire", "करंट", "वीज", "மின்சாரம்"),
+    "municipal_garbage": ("कूड़ा", "कचऱ", "குப்பை"),
+    "municipal_water": ("पाणी", "தண்ணீர்", "குடிநீர்"),
+    "municipal_streetlight": ("தெருவிளக்கு", "रस्त्यावरील दिवे"),
+    "roads_potholes": ("खड्ड", "சாலை", "குழி"),
+    "consumer": ("वापस", "खराब सामान", "वारंटी", "सर्विस सेंटर", "பொருள்", "பணத்தை திருப்பி", "ரீஃபண்ட்"),
+    "police": ("चुरा", "धमकी", "திருட", "மிரட்ட", "threatening", "threatened"),
+    "scholarship": ("शिष्यवृत्ती", "உதவித்தொகை", "ஸ்காலர்ஷிப்"),
+    "college_campus": ("रैगिंग", "रॅगिंग", "விடுதி", "महाविद्यालय", "विद्यापीठ", "परीक्षा", "निकाल"),
+    "railways": ("ரயில்", "रेल्वे"),
+    "ration_pds": ("रेशन", "ரேஷன்"),
+    "pension_welfare": ("पेन्शन", "ஓய்வூதியம்", "முதியோர்"),
+    "banking": ("बँक", "வங்கி", "यूपीआई", "यूपीआय", "लोन", "रिकव्हरी", "रिकवरी"),
+    "rti": ("आरटीआई", "आरटीआय", "माहिती अधिकार", "माहितीच्या अधिकार", "जानकारी चाहिए", "தகவல் அறியும்"),
+    "traffic_challan": ("அபராதம்", "ஓவர் ஸ்பீட்", "ஃபைன்"),
+    "insurance": ("विमा", "காப்பீடு"),
+}
+
+
 def keyword_route(text: str) -> dict[str, Any]:
-    """Deterministic fallback: score categories by keyword hits (case-insensitive, substring)."""
-    t = text.lower()
+    """Conservative intent routing when Bedrock is unavailable; not a substitute for live evaluation."""
+    t = text.casefold()
+    records_request = (any(_keyword_hit(k, t) for k in ("copy of", "copies of"))
+                       and bool(re.search(r"inspector|government|municipal|district|panchayat|public (?:office|records)|tender|sanction", t)))
+    if records_request or any(_keyword_hit(k, t) for k in ("rti", *ROUTE_CUES["rti"])):
+        return category_by_id("rti")
+    fraud = ("scam", "fraud", "phishing", "hacked", "fake call", "फसवणूक", "ठगी", "धोखाधड़ी", "हॅक", "மோசடி")
+    impersonation = re.search(r"(?:fake|pretend\w*|claim\w*)[^.!?]{0,90}(?:bank|support|electricity)|(?:bank|electricity)[^.!?]{0,90}(?:fake|pretend\w*)", t)
+    suspicious_payment = (
+        re.search(r"(?:pay|paid)[^.!?]{0,60}(?:link|tasks)|(?:link|tasks)[^.!?]{0,60}(?:paid|pay)", t)
+        and re.search(r"(?:blocked|switched off|fake|stole|scam|fraud)", t)
+    )
+    tamil_link_loss = "லிங்க்" in t and "அக்கவுண்" in t and "போயி" in t
+    if any(_keyword_hit(k, t) for k in fraud) or impersonation or suspicious_payment or tamil_link_loss:
+        return category_by_id("cybercrime")
+    if "முதியோர்" in t:
+        return category_by_id("pension_welfare")
+    if any(_keyword_hit(k, t) for k in ("recharge", "रिचार्ज", "call drop", "no signal", "postpaid", "broadband", "dnd", "spam call")):
+        return category_by_id("telecom")
+    # UPI alone describes a payment method, not necessarily a crime.
+    payment = any(_keyword_hit(k, t) for k in ("upi", "यूपीआई", "यूपीआय", "transaction", "transfer"))
+    payment = payment or (_keyword_hit("atm", t) and bool(re.search(r"cash|पैस", t)))
+    if payment and re.search(r"fail|pending|not (?:received|credited|reversed)|no cash|cash (?:not|nahi)|नहीं (?:आया|मिला)|पहुँचे नहीं|नाही", t):
+        return category_by_id("banking")
     best, best_score = None, 0
     for c in knowledge()["categories"]:
-        score = sum(2 if " " in k else 1 for k in c["keywords"] if k.lower() in t)
+        score = sum(2 if " " in k else 1 for k in c["keywords"] if _keyword_hit(k, t)
+                    and not (c["id"] == "rti" and k in {"copy of", "copies of"} and not records_request))
+        score += sum(3 for k in ROUTE_CUES.get(c["id"], ()) if _keyword_hit(k, t))
+        if c["id"] == "cybercrime" and payment:
+            score -= 1  # a lone UPI mention is not evidence of fraud
         if score > best_score:
             best, best_score = c, score
     return best or category_by_id("general_cpgrams")
@@ -85,6 +146,8 @@ def parse_model_json(text: str) -> dict[str, Any]:
     if not m:
         raise ValueError("no JSON object in model output")
     obj = json.loads(m.group(0))
+    if not isinstance(obj, dict):
+        raise ValueError("model output must be an object")
     missing = REQUIRED_KEYS - set(obj)
     if not isinstance(obj.get("letter"), dict) and not obj.get("complaint_en"):
         missing.add("letter")
@@ -97,6 +160,8 @@ def parse_model_json(text: str) -> dict[str, Any]:
         obj["category_id"] = keyword_route(hint)["id"]
     if obj.get("language") not in SUPPORTED_LANGS:
         obj["language"] = "hi" if re.search(r"[ऀ-ॿ]", obj.get("summary_user_lang", "")) else "en"
+    if not isinstance(obj.get("facts"), dict) or any(not isinstance(obj.get(k), list) for k in ("missing_questions", "next_steps")):
+        raise ValueError("invalid model field types")
     obj["facts"] = {str(k): str(v) for k, v in (obj.get("facts") or {}).items()}
     obj["missing_questions"] = [str(q) for q in (obj.get("missing_questions") or [])][:6]
     obj["next_steps"] = [str(s) for s in (obj.get("next_steps") or [])][:6]
@@ -167,6 +232,8 @@ def fallback_result(transcript: str, lang_hint: str | None, answers: dict[str, s
 def clean_letter(raw: dict[str, Any]) -> dict[str, Any]:
     """Normalise a model-written letter: strings only, sane lengths, no greetings/sign-offs smuggled in."""
     def strs(xs, n):
+        if xs is not None and not isinstance(xs, list):
+            raise ValueError("letter fields must be arrays")
         return [str(x).strip() for x in (xs or []) if str(x).strip()][:n]
     paras = [p for p in strs(raw.get("paragraphs"), 4)
              if not re.match(r"^(respected|dear|to\b|subject:|yours|thank|sincerely)", p, re.I)]
@@ -219,13 +286,37 @@ def compose_letter(c: dict[str, Any], letter: dict[str, Any], today: datetime | 
     return "\n".join(out)
 
 
+def validate_letter_channels(obj: dict[str, Any], source_text: str = "") -> None:
+    """Reject contact instructions in model letters; URLs/emails may only reproduce supplied evidence.
+
+    This is a defensive check, not a guarantee of factual correctness of generated prose.
+    The summary, next steps, urgency and address are separately generated from trusted KB data.
+    """
+    if obj.get("fallback"):
+        return
+    letter = obj.get("letter")
+    text = json.dumps(letter, ensure_ascii=False) if isinstance(letter, dict) else str(obj.get("complaint_en", ""))
+    if re.search(r"\b(?:call|dial|visit|contact)\s+(?:\+?\d|https?://|www\.|(?:the\s+)?(?:helpline|portal|website))|(?:^|[.!?\n]|\"|please\s+)\s*(?:call|dial|visit|contact)\b", text, re.I):
+        raise ValueError("model letter contains contact instructions")
+    refs = re.findall(r"(?:https?://|www\.)[^\s\"<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|gov\.in|nic\.in|in|io)\b", text, re.I)
+    if any(ref not in source_text for ref in refs):
+        raise ValueError("model letter introduced a URL or email")
+
+
 def enrich(obj: dict[str, Any]) -> dict[str, Any]:
-    """Attach the authoritative channel/authority data from the KB so the UI never shows model-invented links."""
+    """Use KB-owned routing instructions, irrespective of model-provided guidance or urgency."""
     c = category_by_id(obj["category_id"]) or category_by_id("general_cpgrams")
     obj["category"] = {
         "id": c["id"], "name": c["name"], "authority": c["authority"], "channels": c["channels"],
         "required_details": c["required_details"], "timeline": c["timeline"], "tier": c["tier"], "urgent": bool(c.get("urgent")),
     }
+    obj["urgent"] = bool(c.get("urgent"))
+    obj["next_steps"] = [ch["label"] for ch in c["channels"]]
+    obj["summary_user_lang"] = (
+        f"ये शिकायत {c['authority']} के पास जाएगी। नीचे दिए आधिकारिक तरीके से संपर्क करें।"
+        if obj.get("language") == "hi" else
+        f"Responsible authority: {c['authority']}. Use the official channels below."
+    )
     if isinstance(obj.get("letter"), dict):
         obj["complaint_en"] = compose_letter(c, obj["letter"])
     return obj

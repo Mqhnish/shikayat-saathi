@@ -13,10 +13,13 @@ Every handler is a plain function so it can be unit-tested and served by scripts
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 import logging
 import os
 import time
 import uuid
+import secrets
 from decimal import Decimal
 from typing import Any
 
@@ -47,7 +50,7 @@ def client(name: str, region: str | None = None):
 # ---------- helpers ----------
 
 def _resp(status: int, body: Any) -> dict[str, Any]:
-    return {"statusCode": status, "headers": {"content-type": "application/json", "access-control-allow-origin": "*"}, "body": json.dumps(body, ensure_ascii=False, default=_json_default)}
+    return {"statusCode": status, "headers": {"content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store"}, "body": json.dumps(body, ensure_ascii=False, default=_json_default)}
 
 
 def _json_default(o: Any):
@@ -62,13 +65,36 @@ def _body(event: dict[str, Any]) -> dict[str, Any]:
         import base64
         raw = base64.b64decode(raw).decode("utf-8")
     try:
-        return json.loads(raw) if raw else {}
-    except json.JSONDecodeError:
+        parsed = json.loads(raw) if raw else {}
+        return parsed if isinstance(parsed, dict) else {}
+    except (json.JSONDecodeError, TypeError):
         return {}
 
 
 def _path_param(event: dict[str, Any], name: str) -> str:
     return (event.get("pathParameters") or {}).get(name, "")
+
+
+def _request_token(event: dict[str, Any], body: dict | None = None) -> str:
+    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    value = headers.get("x-case-token") or (body or {}).get("case_token") or ""
+    return value if isinstance(value, str) else ""
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _owned_case(case_id: str, token: str) -> dict | None:
+    # A case ID is an identifier, not authorization. Legacy tokenless cases stay private.
+    if not CASES_TABLE or not token or not isinstance(case_id, str) or len(case_id) > 64:
+        return None
+    item = boto3.resource("dynamodb").Table(CASES_TABLE).get_item(Key={"case_id": case_id}, ConsistentRead=True).get("Item")
+    if not item or int(item.get("expires_at", 0)) <= time.time():
+        return None
+    if not hmac.compare_digest(str(item.get("case_token_hash", "")), _token_hash(token)):
+        return None
+    return json.loads(item["payload"])
 
 
 # ---------- handlers ----------
@@ -130,24 +156,58 @@ def _transcribe_router(event, ctx=None):
 
 def draft(event, _ctx=None):
     body = _body(event)
-    transcript = (body.get("transcript") or "").strip()
-    if len(transcript) < 5:
-        return _resp(400, {"error": "transcript too short"})
+    transcript = body.get("transcript") or ""
+    if not isinstance(transcript, str) or not 5 <= len(transcript.strip()) <= 12000:
+        return _resp(400, {"error": "transcript must contain 5–12000 characters"})
+    transcript = transcript.strip()
     lang_hint = body.get("language")
-    prior = body.get("answers") or None
-    case_id = body.get("case_id") or uuid.uuid4().hex[:10]
+    if lang_hint is not None and (not isinstance(lang_hint, str) or lang_hint not in routing.SUPPORTED_LANGS):
+        return _resp(400, {"error": "unsupported language"})
+    prior = body.get("answers") or {}
+    if not isinstance(prior, dict) or len(prior) > 24 or any(
+        not isinstance(k, str) or not isinstance(v, str) or len(k) > 500 or len(v) > 2000
+        for k, v in prior.items()
+    ):
+        return _resp(400, {"error": "invalid follow-up answers"})
+    case_id = body.get("case_id")
+    token = _request_token(event, body)
+    if case_id:
+        try:
+            existing = _owned_case(case_id, token)
+        except (ClientError, BotoCoreError):
+            return _resp(503, {"error": "case storage unavailable"})
+        if existing is None:
+            return _resp(404, {"error": "case unavailable"})
+        prior = {**existing.get("answers", {}), **prior}
+        if len(prior) > 24:
+            return _resp(400, {"error": "too many follow-up answers"})
+    else:
+        case_id, token = uuid.uuid4().hex, secrets.token_urlsafe(32)
     t0 = time.time()
     result = _route_with_bedrock(transcript, lang_hint, prior)
+    if result is not None:
+        try:
+            routing.validate_letter_channels(result, transcript + "\n" + "\n".join(prior.values()))
+        except ValueError:
+            log.warning("model letter failed channel validation; using fallback")
+            result = None
     if result is None:
         lang = lang_hint if lang_hint in routing.SUPPORTED_LANGS else None
         transcript_en = _translate_to_en(transcript, lang) if lang and lang != "en" else None
         result = routing.fallback_result(transcript, lang_hint, prior, transcript_en)
     result = routing.enrich(result)
+    if result["language"] not in {"hi", "en"}:
+        # Only translate the trusted summary, never accept model-written routing advice.
+        translated = _translate(result["summary_user_lang"], result["language"])
+        if translated:
+            result["summary_user_lang"] = translated
     result["complaint_user_lang"] = _translate(result["complaint_en"], result["language"])
     result["case_id"] = case_id
+    result["case_token"] = token
+    result["answers"] = prior
     result["elapsed_ms"] = int((time.time() - t0) * 1000)
     result["transcript"] = transcript
-    _save_case(case_id, result)
+    result["case_saved"] = _save_case(case_id, result)
     return _resp(200, result)
 
 
@@ -160,17 +220,36 @@ def _route_with_bedrock(transcript: str, lang_hint: str | None, prior: dict[str,
         )
         text = "".join(p.get("text", "") for p in r["output"]["message"]["content"])
         return routing.parse_model_json(text)
-    except (ClientError, BotoCoreError, ValueError, KeyError) as e:  # pragma: no cover - network
+    except (ClientError, BotoCoreError, ValueError, KeyError, TypeError, AttributeError) as e:  # pragma: no cover - network
         log.warning("bedrock failed, using fallback: %s", e)
         return None
+
+
+def _translation_chunks(text: str) -> list[str]:
+    """TranslateText accepts at most 10,000 UTF-8 bytes, not 10,000 characters.
+
+    Preserve the entire input and prefer whitespace boundaries over splitting words.
+    https://docs.aws.amazon.com/translate/latest/APIReference/API_TranslateText.html
+    """
+    chunks = []
+    while text:
+        chunk = text.encode("utf-8")[:10000].decode("utf-8", errors="ignore")
+        if len(chunk) < len(text):
+            boundary = max(chunk.rfind("\n"), chunk.rfind(" ")) + 1
+            if boundary > len(chunk) // 2:
+                chunk = chunk[:boundary]
+        chunks.append(chunk)
+        text = text[len(chunk):]
+    return chunks
 
 
 def _translate(text: str, lang: str) -> str:
     if lang == "en" or not text:
         return text
     try:
-        r = client("translate").translate_text(Text=text[:4800], SourceLanguageCode="en", TargetLanguageCode=lang)
-        return r["TranslatedText"]
+        return "\n".join(client("translate").translate_text(
+            Text=chunk, SourceLanguageCode="en", TargetLanguageCode=lang
+        )["TranslatedText"] for chunk in _translation_chunks(text))
     except (ClientError, BotoCoreError) as e:  # pragma: no cover - network
         log.warning("translate failed: %s", e)
         return ""
@@ -178,33 +257,39 @@ def _translate(text: str, lang: str) -> str:
 
 def _translate_to_en(text: str, lang: str) -> str | None:
     try:
-        r = client("translate").translate_text(Text=text[:4800], SourceLanguageCode=lang, TargetLanguageCode="en")
-        return r["TranslatedText"]
+        return "\n".join(client("translate").translate_text(
+            Text=chunk, SourceLanguageCode=lang, TargetLanguageCode="en"
+        )["TranslatedText"] for chunk in _translation_chunks(text))
     except (ClientError, BotoCoreError) as e:  # pragma: no cover - network
         log.warning("translate to en failed: %s", e)
         return None
 
 
-def _save_case(case_id: str, result: dict[str, Any]) -> None:
+def _save_case(case_id: str, result: dict[str, Any]) -> bool:
     if not CASES_TABLE:
-        return
+        return False
     item = {
         "case_id": case_id, "created_at": int(time.time()), "expires_at": int(time.time()) + 30 * 86400,
+        "case_token_hash": _token_hash(result["case_token"]),
         "category_id": result["category_id"], "language": result["language"], "title": result["title"],
         "urgent": result["urgent"], "confidence": Decimal(str(result["confidence"])), "fallback": bool(result.get("fallback")),
-        "payload": json.dumps({k: v for k, v in result.items() if k not in {"transcript"}}, ensure_ascii=False),
+        "payload": json.dumps({k: v for k, v in result.items() if k not in {"transcript", "case_token"}}, ensure_ascii=False),
         "elapsed_ms": result.get("elapsed_ms", 0),
     }
     try:
         boto3.resource("dynamodb").Table(CASES_TABLE).put_item(Item=item)
+        return True
     except (ClientError, BotoCoreError) as e:  # pragma: no cover - network
         log.warning("dynamodb put failed: %s", e)
+        return False
 
 
 def speak(event, _ctx=None):
     body = _body(event)
     text = (body.get("text") or "").strip()[:2500]
     lang = body.get("language", "hi")
+    if lang not in {"hi", "en"}:
+        return _resp(400, {"error": "speech playback is available in Hindi and English only"})
     if not text:
         return _resp(400, {"error": "text required"})
     voice, engine, lang_code = _voice_for(lang)
@@ -228,11 +313,12 @@ def _voice_for(lang: str) -> tuple[str, str, str]:
 
 def get_case(event, _ctx=None):
     case_id = _path_param(event, "id")
-    r = boto3.resource("dynamodb").Table(CASES_TABLE).get_item(Key={"case_id": case_id})
-    item = r.get("Item")
-    if not item:
+    try:
+        payload = _owned_case(case_id, _request_token(event))
+    except (ClientError, BotoCoreError):
+        return _resp(503, {"error": "case storage unavailable"})
+    if payload is None:
         return _resp(404, {"error": "not found"})
-    payload = json.loads(item["payload"])
     payload["case_id"] = case_id
     return _resp(200, payload)
 

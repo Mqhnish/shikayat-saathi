@@ -17,7 +17,7 @@
       'result.blanks': n => `${n} जगह खाली हैं — सीधे पत्र में ही भर दीजिए।`, 'result.noBlanks': 'पत्र तैयार है। कुछ बदलना हो तो सीधे पत्र में बदल दीजिए।',
       'result.draft': 'आपकी शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई', 'result.print': 'PDF', 'result.share': 'शेयर करें', 'result.caseId': 'केस',
       'result.facts': 'हमने क्या समझा', 'result.next': 'आगे क्या करें', 'result.again': 'एक और शिकायत',
-      'foot.note': 'आपकी आवाज़ 48 घंटे में मिटा दी जाती है। शिकायत हम खुद जमा नहीं करते — आपको सही जगह तक, पूरी तैयारी के साथ पहुँचाते हैं। आखिरी बात सरकारी पोर्टल और हेल्पलाइन की ही मानी जाएगी।',
+      'foot.note': 'आवाज़ 2 दिन बाद और सेव की गई शिकायत 30 दिन बाद मिटाने के लिए निर्धारित हैं। शिकायत में आपकी निजी जानकारी हो सकती है। हम आपकी ओर से शिकायत जमा नहीं करते।',
       'impact.cases': 'शिकायतें', 'impact.langs': 'भाषाएँ', 'impact.time': 'औसतन',
       'spec.label': 'कुछ ऐसा मिलेगा', 'spec.to': 'किसके पास', 'spec.where': 'कहाँ', 'spec.within': 'कितने दिन में', 'spec.sla': '12 घंटे',
       'spec.foot': 'English में भी, आपकी भाषा में भी · कॉपी करें, PDF बनाएँ या शेयर करें',
@@ -40,7 +40,7 @@
       'result.blanks': n => `${n} ${n === 1 ? 'blank' : 'blanks'} to fill — type straight into the letter.`, 'result.noBlanks': 'The letter is complete. You can still edit it directly.',
       'result.draft': 'Ready complaint', 'result.copy': 'Copy', 'result.copied': 'Copied', 'result.print': 'PDF', 'result.share': 'Share', 'result.caseId': 'Case',
       'result.facts': 'What we understood', 'result.next': 'Next steps', 'result.again': 'New complaint',
-      'foot.note': 'Your audio is deleted within 48 hours. We do not file anything for you — we get you to the right place, fully prepared. Official portals and helplines are the final word.',
+      'foot.note': 'Audio is scheduled for deletion after 2 days and saved complaints after 30 days. Complaint text may contain personal information. We do not file complaints for you. Official channels are the final word.',
       'impact.cases': 'complaints routed', 'impact.langs': 'languages', 'impact.time': 'median time',
       'spec.label': 'Sample — what you get', 'spec.to': 'Authority', 'spec.where': 'File at', 'spec.within': 'Timeline', 'spec.sla': '12 hours',
       'spec.foot': 'English + your language · copy, PDF or share',
@@ -172,7 +172,8 @@
     step('st-route', 'active');
     try {
       const body = { transcript, language: language || (/[ऀ-ॿ]/.test(transcript) ? 'hi' : uiLang), answers, case_id: caseId };
-      const res = await api('/draft', { method: 'POST', body: JSON.stringify(body) });
+      const headers = caseId && current?.case_token ? { 'x-case-token': current.case_token } : {};
+      const res = await api('/draft', { method: 'POST', headers, body: JSON.stringify(body) });
       step('st-route', 'done'); step('st-draft', 'done');
       current = res; render(res); show('result');
       loadImpact();
@@ -190,11 +191,13 @@
   // ---------- result rendering ----------
   function render(r) {
     const c = r.category;
-    $('urgent').classList.toggle('hidden', !r.urgent);
-    $('urgentText').textContent = r.urgent ? (r.next_steps[0] || c.channels[0].label) : '';
+    $('urgent').classList.toggle('hidden', !c.urgent);
+    $('urgentText').textContent = c.urgent ? c.channels[0].label : '';
     $('authority').textContent = c.authority;
     $('summary').textContent = r.summary_user_lang;
     $('fallbackNote').classList.toggle('hidden', !r.fallback);
+    $('listen').disabled = !['hi', 'en'].includes(r.language) || Boolean(r.demo);
+    $('listen').title = ['hi', 'en'].includes(r.language) ? '' : 'Speech playback is available in Hindi and English only';
     const ch = $('channels'); ch.innerHTML = '';
     c.channels.forEach(x => {
       const li = document.createElement('li');
@@ -254,11 +257,11 @@
 
   $('refine').addEventListener('click', () => {
     if (!current) return;
-    const answers = {};
+    const answers = { ...(current.answers || {}) };
     $('missingForm').querySelectorAll('input').forEach(i => { if (i.value.trim()) answers[i.dataset.q] = i.value.trim(); });
     if (!Object.keys(answers).length) return;
     aborter = new AbortController();
-    runDraft(current.transcript, current.language, answers, current.case_id);
+    runDraft(current.transcript, current.language, answers, current.case_saved ? current.case_id : undefined);
   });
   $('copy').addEventListener('click', async () => {
     const txt = $('complaintEn').classList.contains('hidden') ? $('complaintUl').innerText : $('complaintEn').innerText;
@@ -266,7 +269,7 @@
   });
   $('print').addEventListener('click', () => window.print());
   $('share').addEventListener('click', async () => {
-    const text = $('complaintEn').innerText;
+    const text = $('complaintEn').classList.contains('hidden') ? $('complaintUl').innerText : $('complaintEn').innerText;
     if (navigator.share) { try { await navigator.share({ title: 'Shikayat Saathi', text }); } catch { /* cancelled */ } }
     else { await navigator.clipboard.writeText(text); }
   });
@@ -275,8 +278,10 @@
     $('listen').disabled = true;
     try {
       const r = await api('/speak', { method: 'POST', body: JSON.stringify({ text: current.summary_user_lang + ' ' + (current.next_steps || []).slice(0, 2).join('. '), language: current.language }) });
-      const a = new Audio(r.audio_url); a.play(); a.onended = () => ($('listen').disabled = false);
-    } catch (e) { console.error(e); $('listen').disabled = false; }
+      const a = new Audio(r.audio_url);
+      a.onended = a.onerror = () => ($('listen').disabled = false);
+      await a.play();
+    } catch (e) { console.error(e); $('listen').disabled = true; $('listen').title = 'Speech is unavailable. Try again with a new draft.'; }
   });
 
   async function loadImpact() {
@@ -287,6 +292,18 @@
     } catch { /* stats are optional */ }
   }
   loadImpact();
+
+  // Only the local development server exposes this endpoint; deployed AWS uses config.js.
+  if (!API) fetch('/status').then(r => r.ok ? r.json() : null).then(s => {
+    if (!s?.demo) return;
+    const banner = $('demoNote');
+    banner.textContent = s.mode === 'real-draft'
+      ? 'Local preview: AWS drafting enabled; microphone transcription and speech playback are mocked. Use typed text.'
+      : 'Local demo: rule-based drafting, no AWS calls. Voice and speech playback are unavailable. Use typed text.';
+    banner.classList.remove('hidden');
+    mic.disabled = true;
+    mic.title = 'Voice testing requires the deployed AWS app';
+  }).catch(() => {});
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

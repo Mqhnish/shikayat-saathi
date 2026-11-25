@@ -41,12 +41,13 @@ def test_draft_with_model_output(monkeypatch):
     monkeypatch.setattr(handlers, "_translate", lambda text, lang: "विषय: यूपीआई धोखाधड़ी")
     saved = {}
     monkeypatch.setattr(handlers, "_save_case", lambda cid, res: saved.update({cid: res}))
-    r = handlers.draft(_event({"transcript": "mere account se 20000 kat gaye OTP bata diya tha", "language": "hi", "case_id": "abc123"}))
+    r = handlers.draft(_event({"transcript": "mere account se 20000 kat gaye OTP bata diya tha", "language": "hi"}))
     body = json.loads(r["body"])
     assert body["urgent"] is True
     assert body["category"]["channels"][0]["label"].startswith("Call 1930")
     assert body["complaint_user_lang"].startswith("विषय")
-    assert "abc123" in saved
+    assert body["case_id"] in saved
+    assert len(body["case_token"]) >= 32
 
 
 def test_transcribe_router_dispatches_on_method(monkeypatch):
