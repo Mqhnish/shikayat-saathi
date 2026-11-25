@@ -32,18 +32,23 @@ The model selects a category and drafts the letter content. The server assigns s
 the KB and composes the addressee block. Checks reject malformed output, invented letter URLs and contact directives,
 then use the labelled fallback. These checks reduce errors; they do not prove generated facts are correct.
 
-The fallback uses KB keywords plus multilingual intent cues, word boundaries and priority rules for RTI,
-impersonation fraud and failed payments. It does not extract facts from the original transcript. Follow-up answers
-accumulate across turns. If saving fails, the response reports it and the browser retains answers for a new draft.
+The fallback scores KB keywords, multilingual intent cues and signals for impersonation fraud, failed payments and
+records requests; no single ambiguous word decides a route on its own, except naming the RTI Act. It does not extract facts from the original transcript. Follow-up answers
+accumulate across turns. If saving fails, the response reports it and the browser retains answers for a new draft. HTTP APIs stop waiting
+after 30 s, so AWS calls have short timeouts and `/draft` skips optional translations when its 26 s budget runs low,
+which keeps the labelled fallback reachable when Bedrock is slow.
 
 ## Verification completed locally
 
-- **41 tests passed** on 25 November 2026: routing, parsing, handler behaviour, three-turn refinements, case-token
-  access and expiry, channel rejection, translation byte limits, storage failures and the development-set floor.
+- **55 tests passed** on 25 November 2026: routing, parsing, handler behaviour, three-turn refinements, case-token
+  access and expiry, channel rejection, translation byte limits, storage failures, the 30 s request budget, routing
+  regressions and the development and held-out floors.
 - **Mode `fallback`, 60 cases:** strict and lenient routing both 58/60 (96.7%); all eight urgent cases flagged;
   filled Details lines after follow-ups in 58/60 letters. First-turn completeness was 0/60. The original routing
   baseline was 33/60. The same set was used for tuning, so these are development results, not held-out accuracy.
 - English 19/19, Hindi 19/19, Marathi 10/10, Tamil 10/12. Tamil street-light and road cases remain misrouted.
+- **Held-out check, keyword routing only:** 17/24 on new synthetic sentences written after tuning (pre-tuning router
+  10/24). Misses were not tuned on; offline Tamil remains the weakest. See `docs/EVAL.md`.
 - A desktop browser mock retained the first answer after a later answer and kept the same case. This was a typed
   mock test, not a cloud or phone voice test. `docs/EVAL.md` describes the method and its limits.
 

@@ -19,15 +19,17 @@ Read `README.md`, then `docs/IDEA-BRIEF.md`, `docs/BUILD-SUMMARY.md`, `docs/SUBM
 python3 -m venv .venv && .venv/bin/pip install boto3 pytest
 .venv/bin/python -m pytest backend/tests -q          # must stay green
 .venv/bin/python scripts/local_dev.py                 # UI at :8080 with mock API
-.venv/bin/python scripts/local_dev.py --real          # real Bedrock/Translate (needs AWS creds + model access)
+.venv/bin/python scripts/local_dev.py --real          # real Bedrock/Translate (needs AWS creds + Nova Lite access)
 ./scripts/deploy.sh                                   # deploy / redeploy
 ```
 
 ## Current state (25 Nov 2026)
 Backend handlers, routing, KB (19 categories; traffic_challan, insurance, telecom added 25 Nov), prompt, fallback, SAM
-template, PWA frontend, local mock server, docs: written and unit-tested (41 tests). 60-case eval set
+template, PWA frontend, local mock server, docs: written and unit-tested (55 tests). 60-case eval set
 (`backend/tests/eval_cases.json`, `scripts/run_eval.py`, `docs/EVAL.md`) tuned offline: 58/60 right authority
-with Bedrock and Translate off (original baseline 33/60); all eight urgent cases flagged. This is not held-out accuracy. **Not yet deployed to AWS and not yet run against real Bedrock/Transcribe.** Frontend
+with Bedrock and Translate off (original baseline 33/60); all eight urgent cases flagged. This is not held-out accuracy;
+`backend/tests/holdout_cases.json` (24 sentences, never tuned on) gives 17/24. Fallback signals are scored, never
+short-circuited on one word. `/draft` keeps to a 26 s budget for the HTTP API's 30 s limit. **Not yet deployed to AWS and not yet run against real Bedrock/Transcribe.** Frontend
 checked in a desktop browser against the mock only, including successive refinements retaining earlier answers.
 Case reads/refinements now require tokens; model guidance and urgency use the KB; fabricated letter channels fall back.
 AWS CLI and SAM CLI were absent on this machine during the check. `scripts/export_pdfs.py` builds the Drive-folder PDFs into

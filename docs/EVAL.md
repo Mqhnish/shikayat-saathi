@@ -105,8 +105,8 @@ The original run preceded keyword tuning. The following development run uses the
 
 ### Updated offline development run: 25 Nov 2026
 
-Multilingual intent cues, word boundaries and explicit priority for RTI, payment failures and impersonation fraud
-were tuned using this set. This is a development result, not a held-out evaluation or live AWS result.
+Multilingual intent cues and word boundaries were tuned using this set; the rules that combine them were rewritten
+afterwards (see the generalisation check below), with the same result on this set. This is a development result, not a held-out evaluation or live AWS result.
 
 | Metric | Result |
 |---|---|
@@ -116,17 +116,43 @@ were tuned using this set. This is a development result, not a held-out evaluati
 | English / Hindi / Marathi / Tamil, strict | 19/19 / 19/19 / 10/10 / 10/12 |
 | Local handler median / p95 | turn 1 and turn 2: 0.6 ms / 0.7 ms; no network calls |
 
-Re-run on 25 Nov 2026: `eval-results/fallback-20261125-200352.json` (ignored local artifact).
+Re-run on 25 Nov 2026 after the scoring change: `eval-results/fallback-20261125-201959.json` (ignored local artifact).
 
 Remaining misses: `streetlight-ta-1` and `roads-ta-1` route to CPGRAMS. Completeness checks only whether Details
 lines have values; it does not establish factual accuracy or letter quality. The fallback still asks for facts
 already present in the transcript. Native-speaker review and new unseen cases remain necessary.
 
-The 41 offline tests pass, including three-turn answer retention, case-token authorization and expiry,
+The 55 offline tests pass, including three-turn answer retention, case-token authorization and expiry,
 model-channel rejection, KB-controlled urgency and guidance, translation byte limits, and storage-failure handling.
 The browser mock also retained a location after a later duration answer, with the same case ID. Neither test proves
 real Bedrock, speech recognition, Polly or cloud deployment works. Eval cases use an in-memory store in both modes,
 so the evaluator never persists dummy complaints to DynamoDB. The regression floor is now 58/60 on this development set.
+
+### Generalisation check: 25 Nov 2026
+
+Because the router was tuned on the 60 cases above, 58/60 says little about new complaints. Two small synthetic sets,
+written after that tuning, check how it behaves on sentences it has not seen. Mode: keyword routing only
+(`routing.keyword_route`), no Bedrock, no Translate.
+
+| Router | 12 fresh sentences that tempt a wrong route | 24-case held-out set (`holdout_cases.json`) | 60-case development set |
+|---|---|---|---|
+| Original, before tuning (`7b9a021`) | 9/12 | 10/24 | 33/60 |
+| Tuned with early-return rules (`4dff03f`) | 3/12 | 16/24 | 58/60 |
+| Current, every signal scored (`67d745e`) | 11/12 | 17/24 | 58/60 |
+
+The tuned router decided some routes on one word: any fraud word, "claim" near "bank", "recharge", a bare
+"transfer", or the Tamil word for elderly people. One rule matched three words from a single eval transcript. That
+sent "I raised a claim with my bank for the failed ATM withdrawal" to cyber crime and "transfer certificate" to
+banking. The current router adds every signal to a score instead, and only naming the RTI Act decides the route on
+its own. Eleven of the twelve sentences are now tests (`backend/tests/test_routing_generalisation.py`). The twelfth
+(asking why a ration shop withholds wheat, phrased as a request for information) is ambiguous between RTI and ration,
+so it is not a test.
+
+The held-out set has six sentences per language and was written before the scoring change. Its misses were not tuned
+on: an English LPG overcharge (went to electricity), Hindi drain cover and LIC maturity, a Marathi defective phone,
+and Tamil water, electricity and ragging (all went to CPGRAMS). Without Translate, the keyword fallback still misses
+everyday Tamil words. 24 sentences is a small sample: read 17/24 as "most routes right, several categories still
+weak offline", not as a precise accuracy.
 
 ### Bedrock Nova Lite: not yet measured
 
@@ -150,4 +176,5 @@ mic-to-complaint time also includes Transcribe, so measure it on the live URL wi
 
 - Add real phone transcripts (Hindi, Marathi, Tamil, English) from the live app, and ask a native speaker to review
   the Marathi and Tamil cases.
-- Measure the updated multilingual fallback on new unseen cases and native-speaker-reviewed transcripts.
+- Write a new held-out set before any further keyword change; if a held-out sentence motivates a change, move it to the
+  regression tests and replace it.

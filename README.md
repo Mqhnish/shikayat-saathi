@@ -35,7 +35,7 @@ If Bedrock is unreachable the app uses keyword routing and a template draft, cle
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install boto3 pytest
-.venv/bin/python -m pytest backend/tests -q      # 41 tests: routing, prompt, parsing, fallbacks, handlers, eval set
+.venv/bin/python -m pytest backend/tests -q      # 55 tests: routing, prompt, parsing, fallbacks, handlers, eval and held-out sets
 .venv/bin/python scripts/run_eval.py --mode fallback  # 60-case accuracy set offline (see docs/EVAL.md)
 .venv/bin/python scripts/local_dev.py             # http://localhost:8080 — mock API (typed text, rule routing; voice disabled)
 .venv/bin/python scripts/local_dev.py --real      # real drafting via AWS credentials; voice still disabled
@@ -47,8 +47,8 @@ a case ID alone cannot retrieve one. Storage failures are reported as `case_save
 Complaint letters and answers may contain personal information. Audio deletion is scheduled after two days, cases after
 30 days; expired cases are denied immediately even while DynamoDB deletion is pending.
 
-Current offline development result: 58/60 routes and all eight urgent cases flagged, with 41 tests passing.
-The router was tuned on these cases; live AWS and independent accuracy testing remain pending. See `docs/EVAL.md`.
+Current offline development result: 58/60 routes and all eight urgent cases flagged, with 55 tests passing.
+The router was tuned on these cases; on a 24-sentence held-out set it routes 17/24. Live AWS testing remains pending. See `docs/EVAL.md`.
 
 ## Deploy to AWS
 

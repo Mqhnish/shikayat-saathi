@@ -7,8 +7,9 @@ Competition ID `AWS-FA84D74264CD` · Team `TM-92C24CF34FD` · Contact siddhi@tec
 - [ ] One AWS account for the team (Free Tier). Check Bedrock access for Amazon Nova Lite (us-east-1); see the deployment guide. Set a budget alert ($5).
 
 ## Build / deploy
-- [x] Local reliability checks: 41 offline tests; browser follow-ups retain earlier answers; case access requires tokens.
+- [x] Local reliability checks: 55 offline tests; browser follow-ups retain earlier answers; case access requires tokens.
 - [x] Updated fallback development run: 58/60, all eight urgent cases flagged (tuned on the same set; not independent accuracy).
+- [x] Held-out routing check: 17/24 on new synthetic sentences (keyword routing only).
 - [x] Deployment handoff written in `docs/DEPLOY-STEPS.md`; requires the team account and approval.
 - [ ] `./scripts/deploy.sh` → note `SiteUrl` (must stay live through Demo Day 17 Dec — do not delete the stack).
 - [ ] Test on a real phone over mobile data: mic permission, Hindi voice, Marathi/Tamil voice, typed English, copy, print, share, Listen.

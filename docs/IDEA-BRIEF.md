@@ -30,11 +30,12 @@ labels its mock mode and disables voice. Translated letters are unavailable when
 
 ## What has been measured
 
-On 25 November 2026, all **41 offline tests passed**. Mode `fallback` ran the same 60 labelled transcripts through the
+On 25 November 2026, all **55 offline tests passed**. Mode `fallback` ran the same 60 labelled transcripts through the
 draft handler with Bedrock and Translate disabled: **58/60 correct routes (96.7%)**, **8/8 urgent cases flagged**, and
 **58/60 letters with filled Details lines after simulated follow-ups**. The original fallback scored 33/60.
 
-The router was tuned on this set, so this is a development result, not independent accuracy. Completeness checks
+The router was tuned on this set, so this is a development result, not independent accuracy. On **24 new held-out
+sentences** (six per language) the same fallback routed **17/24** correctly; the pre-tuning router got 10/24. Completeness checks
 filled fields, not whether the facts or prose are correct. Two Tamil cases still route to CPGRAMS. Native-speaker
 review and unseen cases are pending. **Live Bedrock results:** [result after deploy]. Voice accuracy, phone completion
 time and user impact have not been measured. Targets for live testing are at least 90% routing accuracy, 85% filled
