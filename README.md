@@ -28,26 +28,36 @@ phone / PWA (S3 + CloudFront)
 API Gateway (HTTP API) · Lambda (Python 3.12, arm64) · IAM least-privilege per function · CloudWatch logs
 ```
 
-Free Tier: S3, CloudFront, API Gateway, Lambda, DynamoDB (on-demand), Transcribe (60 min/mo), Translate (2M chars),
-Polly (1M neural chars) are all within the free tier for hackathon volumes. Bedrock Nova Lite bills per token —
-roughly ₹0.05–0.10 per complaint. If Bedrock is unreachable the app degrades to deterministic keyword routing and a
-template draft, clearly labelled.
+Cloud costs and Free Tier eligibility depend on usage and the team's account. No cloud costs have been measured.
+If Bedrock is unreachable the app uses keyword routing and a template draft, clearly labelled.
 
 ## Run locally (no AWS account needed)
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install boto3 pytest
-.venv/bin/python -m pytest backend/tests -q      # 18 tests: routing, prompt, parsing, fallbacks, handlers, eval set
+.venv/bin/python -m pytest backend/tests -q      # 41 tests: routing, prompt, parsing, fallbacks, handlers, eval set
 .venv/bin/python scripts/run_eval.py --mode fallback  # 60-case accuracy set offline (see docs/EVAL.md)
-.venv/bin/python scripts/local_dev.py             # http://localhost:8080 — mock API (fake transcript, rule routing)
-.venv/bin/python scripts/local_dev.py --real      # same UI, real Bedrock/Translate via your AWS credentials
+.venv/bin/python scripts/local_dev.py             # http://localhost:8080 — mock API (typed text, rule routing; voice disabled)
+.venv/bin/python scripts/local_dev.py --real      # real drafting via AWS credentials; voice still disabled
 ```
+
+Case reads and refinements require the random `case_token` returned by the initial draft, sent in the
+`x-case-token` header. The browser retains it only for the active complaint. Losing it means starting a new complaint;
+a case ID alone cannot retrieve one. Storage failures are reported as `case_saved: false` and the browser keeps answers locally.
+Complaint letters and answers may contain personal information. Audio deletion is scheduled after two days, cases after
+30 days; expired cases are denied immediately even while DynamoDB deletion is pending.
+
+Current offline development result: 58/60 routes and all eight urgent cases flagged, with 41 tests passing.
+The router was tuned on these cases; live AWS and independent accuracy testing remain pending. See `docs/EVAL.md`.
 
 ## Deploy to AWS
 
+Follow [the deployment guide](docs/DEPLOY-STEPS.md) after the team account is ready.
+
+
 ```bash
 # once: AWS CLI + SAM CLI installed, `aws configure` with the hackathon account,
-# Bedrock → Model access → enable "Amazon Nova Lite" in us-east-1 (or set BEDROCK_REGION/BEDROCK_MODEL_ID)
+# Check Amazon Nova Lite access in us-east-1 as described in docs/DEPLOY-STEPS.md
 ./scripts/deploy.sh          # builds, deploys the stack (default region ap-south-1), uploads the PWA, prints the live URL
 ```
 

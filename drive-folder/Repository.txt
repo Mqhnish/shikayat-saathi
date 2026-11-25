@@ -1,0 +1,6 @@
+Shikayat Saathi (Team Tokenisers) - source code
+
+https://github.com/Mqhnish/shikayat-saathi
+
+Branch: main. Setup, local run (no AWS account needed) and one-command deploy are in README.md.
+Accuracy test set and results: docs/EVAL.md. Knowledge-base sources: docs/KB-VERIFICATION.md.

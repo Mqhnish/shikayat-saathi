@@ -1,17 +1,22 @@
-# Demo video script (< 3 minutes) — "the problem, who it helps, how it works, the impact, why should people care"
+# Demo video script: target 2 minutes 50 seconds
 
-Record on a phone screen (or Chrome mobile emulation) with the live CloudFront URL visible. Judges weight storytelling
-at 20% and Bharat impact at 30%: open with a person, not a diagram.
+Record only after the live stack and phone checks pass. Use synthetic complaints, amounts and locations. Keep account
+numbers, credentials, tokens, real messages and AWS account details out of the recording. This is a recording plan;
+none of the cloud results below have been observed yet. If using the local mock for a rehearsal, say so explicitly.
 
-| Time | On screen | Say |
+| Time | On screen | Narration |
 |---|---|---|
-| 0:00–0:25 | A real complaint scenario: text message "paise kat gaye", a scholarship status page stuck on "verified by institute" | "Every day millions of Indians have a problem with a public service and no idea where it goes. The scholarship that never arrived, the UPI money that vanished, the street with no light for a month. There *is* a desk for each of these — CPGRAMS, 1930, the ward office — but finding it, and writing a complaint that doesn't get rejected, is the hard part. For cyber fraud, not knowing to call 1930 in the first hours is the difference between getting the money back and not." |
-| 0:25–0:35 | App home on the phone, Hindi UI | "Shikayat Saathi. You speak. It finds the right authority and writes the complaint for you." |
-| 0:35–1:25 | Press mic, speak in Hindi: *"कल रात बैंक से बोलकर किसी ने OTP पूछा और मेरे SBI खाते से बीस हज़ार UPI से कट गए"* — progress steps (Transcribe → Bedrock), then the result: red "Do this first: call 1930", authority, channels, follow-up questions, complaint in English + Hindi | "In under a minute: Amazon Transcribe understood Hindi, Amazon Bedrock picked the cyber-crime route from our knowledge base, pulled out the facts I actually said, asked for the one thing missing — the transaction ID — and wrote a complaint I can paste straight into cybercrime.gov.in. And it told me the single most important thing: call 1930 now." Tap "Listen" so Polly reads the summary. |
-| 1:25–1:55 | Second example, typed in English: scholarship not credited → NSP helpdesk, PFMS, required details (application ID, Aadhaar seeding) | "Different problem, different desk. It knows the scholarship complaint needs the NSP application ID and whether the bank account is Aadhaar-seeded — the two things that get these rejected." Show copy / print to PDF. |
-| 1:55–2:20 | Architecture slide (one screen) + AWS console flash: Lambda, Transcribe job, DynamoDB item | "Everything runs on AWS, serverless, inside the Free Tier: S3 and CloudFront for the app, API Gateway and Lambda, Transcribe, Bedrock Nova Lite, Translate, Polly, DynamoDB. The authorities, helplines and timelines come from a curated knowledge base, so the model can't invent a department — it only routes and writes." |
-| 2:20–2:45 | Impact counters on the page; a short table: right-authority accuracy on the 60-case set, completeness after follow-ups, median time | "We measure three things: is it the right authority, is the complaint complete, and how fast. [numbers]. Audio is deleted in 48 hours; nothing is filed without the person." |
-| 2:45–2:58 | URL on screen | "It's live today at [URL]. Try it in your language. Team Tokenisers, Campus to Cloud." |
+| 0:00-0:20 | Title and two example problems: failed scholarship payment; street light out | "A scholarship payment and a broken street light need different offices and different details. Shikayat Saathi helps prepare a complaint and shows the filing channels for the selected category." |
+| 0:20-0:35 | Live URL, Hindi UI, microphone | "This is our AWS prototype. I'll describe a fictional online-fraud complaint in Hindi." Speak: "किसी ने बैंक से बोलकर OTP पूछा और मेरे खाते से बीस हज़ार रुपये कट गए।" |
+| 0:35-1:10 | Transcription, result, first official channel; leave actual timings visible | "The recording goes to Transcribe. Bedrock selects a category and drafts a letter. The authority and filing guidance shown here come from our knowledge base." Describe the route actually shown; if wrong or fallback, fix and record again. Do not claim a refund or guaranteed recovery. |
+| 1:10-1:35 | Answer one missing question; then another; show earlier answer retained; show English/Hindi letter | "I can add missing details without losing earlier answers. I review and edit the letter before copying it into the official portal. The app does not file it for me." Use synthetic answers. Demonstrate Listen only if it works in the recording. |
+| 1:35-1:55 | Typed scholarship example; copy and print controls | "Typing works too. This example selects a different category, with its own required details. Copy, print and share use the letter I am viewing." Avoid entering a real application ID or identity document. |
+| 1:55-2:15 | One architecture diagram | "The app uses S3 and CloudFront, API Gateway and Lambda, Transcribe, Bedrock, Translate, Polly and DynamoDB. Channels come from 19 KB categories. Model failures produce a labelled rule-based draft." |
+| 2:15-2:40 | Measured results table, clearly labelled mode and dataset | "With Bedrock and Translate disabled, the fallback routed 58 of 60 development cases correctly and flagged all eight urgent cases. We tuned on those cases, so this is not independent accuracy. [Insert measured live Bedrock results only after running the eval.] Real-world impact has not yet been measured." |
+| 2:40-2:50 | Live URL and repository link | "Case access uses a private token. Deletion is scheduled after two days for audio and 30 days for saved cases. This is Shikayat Saathi, by Team Tokenisers." |
 
-Tips: record audio narration separately for clarity; show the Hindi transcript on screen; keep the AWS console flash
-under 5 seconds; put the live URL and repo link in the video description and the Drive folder.
+Before recording: complete `docs/DEPLOY-STEPS.md`, check Hindi transcription/translation/playback and successive
+refinements on a phone, and fill live-result placeholders in the idea brief and build summary. The eval measures
+local handler plus model-service time, not microphone-to-letter time. Measure the latter separately if mentioning it.
+Do not show unmeasured timings, Free Tier guarantees, guaranteed resolution, or console screens containing private data.
+Keep the finished video below three minutes; add its file or link to the submission folder.
