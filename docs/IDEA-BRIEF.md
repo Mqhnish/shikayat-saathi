@@ -1,6 +1,8 @@
 # Idea Brief: Shikayat Saathi
 
-*(Submit as PDF in the Google Drive folder. Keep to ~1 page; export with the Markdown PDF extension or Chrome print.)*
+*(Submit as PDF in the Google Drive folder. Keep to ~1 page; export with `scripts/export_pdfs.py`.)*
+
+**Live prototype:** [live URL after deploy] · **Code:** https://github.com/Mqhnish/shikayat-saathi
 
 ## The problem
 
@@ -56,5 +58,3 @@ bouncing between offices. For cyber fraud, reporting early improves the chance o
 Transcribe and Polly support Indian languages out of the box. Bedrock gives us a capable, inexpensive model behind an
 IAM boundary, with no keys in the app. Lambda, HTTP API, DynamoDB and S3 with CloudFront make the whole thing serverless
 and cheap to run, so it can stay live for anyone to use after Demo Day. The Build Summary lists every service.
-
-**Live prototype:** [live URL after deploy] · **Code:** https://github.com/Mqhnish/shikayat-saathi
