@@ -11,6 +11,8 @@ The current machine is arm64. These commands install software system-wide and ma
 password. They do not create an AWS account. Use a fresh temporary directory so installers stay outside the repo.
 AWS documents the [CLI installer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 and [SAM macOS packages](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
+The SAM page also describes an optional [installer signature check](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/reference-sam-cli-install-verify.html)
+(`pkgutil --check-signature aws-sam-cli.pkg`); run it before `sudo installer` if the team wants that assurance.
 
 ```bash
 INSTALL_DIR=$(mktemp -d /tmp/shikayat-install.XXXXXX)
@@ -81,14 +83,15 @@ This is an alert, not a $5 spending cap; notifications can lag usage. See
 ## 4. Check Amazon Nova Lite access in us-east-1
 
 Open the Bedrock console with **US East (N. Virginia)** selected. Find **Amazon Nova Lite** in the model catalog and
-check account access and IAM permission. Current AWS documentation describes default access for many models; do not
-assume the older manual Model access request screen is required. Complete any requirements actually shown for this
+check account access and IAM permission. Since October 2025, AWS enables serverless models in commercial regions by
+default and has retired the Model access page; access is controlled by IAM and SCPs
+([announcement](https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-automatic-enablement-serverless-foundation-models/)). Complete any requirements actually shown for this
 account. See [Bedrock model access](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
 
 This repository uses the US inference profile `us.amazon.nova-lite-v1:0`, with calls sent to `us-east-1`. Inference
 profiles may route to another US region; account policies must permit the profile's required destinations. Do not
 change to a different model or remove policy restrictions just to hide an access failure. After budget/spending
-approval, the single-case evaluation in step 6 is the initial paid invocation check.
+approval, the smoke test at the start of step 6 is the first paid invocation.
 
 ## 5. Build and deploy
 
@@ -127,7 +130,32 @@ mobile data, verify the frontend points to the printed API URL, and keep the sta
 Do not commit credentials or `samconfig.toml`. Deployment rewrites `frontend/config.js` with a public API URL;
 review that change before committing it.
 
-## 6. Run the paid model evaluation, then phone checks
+## 6. Smoke-test the deployed API, then run the paid model evaluation and phone checks
+
+Three different things get tested here, and each says something different:
+
+| Check | What actually runs | What it proves |
+|---|---|---|
+| `curl` to the deployed `ApiUrl` (below) | API Gateway → deployed Lambda → Bedrock, Translate, DynamoDB | the stack, IAM, CORS headers and the 30 s limit work |
+| `run_eval.py --mode bedrock` | the handler code on this Mac → live Bedrock and Translate | routing and letter quality with the real model |
+| phone on the `SiteUrl` | CloudFront → PWA → the whole API, including Transcribe and Polly | the product as judges will use it |
+
+First, one synthetic request to the deployed API. It makes one paid model call:
+
+```bash
+API_URL=$(aws cloudformation describe-stacks --stack-name "$STACK" --region "$AWS_REGION" --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+curl -sS -w '\n%{http_code}' -X POST "$API_URL/draft" -H 'content-type: application/json' \
+  -d '{"transcript":"Garbage has not been collected near the school on our street for five days","language":"en"}' \
+  | python3 -c 'import sys,json; body,_,code=sys.stdin.read().rpartition("\n"); d=json.loads(body); print("HTTP", code, "| category:", d.get("category_id"), "| fallback:", d.get("fallback", False), "| saved:", d.get("case_saved"), "| elapsed_ms:", d.get("elapsed_ms"))'
+```
+
+Expect HTTP 200, category `municipal_garbage`, `fallback: False` and `saved: True`. `fallback: True` means the
+deployed Lambda could not use Bedrock (check its CloudWatch log for the warning). An HTTP 503 or 504 after about 30 s
+means the request ran past the HTTP API's fixed 30-second integration limit
+([quota](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-quotas.html)); `/draft` is built to
+answer within 26 s, so record it as a bug. The command prints only those fields; the full response also holds a
+`case_token`, which you shouldn't paste anywhere.
+
 
 With the same profile/region environment from step 5, first run one known case:
 
@@ -143,8 +171,8 @@ can return a fallback: **check the reported fallback count**, not just the exit 
 ```
 
 The full evaluation performs two draft turns per case, up to 120 model calls plus translations. It costs money.
-It invokes the local handler with live Bedrock/Translate; it does **not** test API Gateway, deployed Lambda,
-Transcribe or Polly. Dummy cases use an in-memory store and are not saved to DynamoDB. Reports go to ignored
+It invokes the handler code on this Mac with live Bedrock/Translate; it does **not** test API Gateway, the deployed
+Lambda, its IAM role, Transcribe or Polly. The smoke test above covers the deployed path. Dummy cases use an in-memory store and are not saved to DynamoDB. Reports go to ignored
 `eval-results/`. Record mode, timestamp, model/profile ID, regions, strict/lenient routing, urgency, completeness,
 latency and fallback count in `docs/EVAL.md`. Update the idea brief/build summary only with the measured numbers.
 Keep the tuning and synthetic-data caveats. Do not label this a held-out evaluation.
