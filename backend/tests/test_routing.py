@@ -101,3 +101,26 @@ def test_legacy_complaint_en_still_accepted():
     raw = json.dumps({"category_id": "consumer", "language": "en", "title": "t", "facts": {}, "missing_questions": [],
                       "complaint_en": "Subject: refund", "summary_user_lang": "s", "next_steps": [], "urgent": False, "confidence": 0.5})
     assert routing.enrich(routing.parse_model_json(raw))["complaint_en"] == "Subject: refund"
+
+
+def test_new_categories_route_and_are_sourced():
+    assert routing.keyword_route("got an e-challan for overspeeding but my car was parked at home that day")["id"] == "traffic_challan"
+    assert routing.keyword_route("मेरी बाइक का चालान गलत कट गया, मैं उस दिन शहर में था ही नहीं")["id"] == "traffic_challan"
+    assert routing.keyword_route("health insurance claim rejected by the insurer after hospital discharge")["id"] == "insurance"
+    assert routing.keyword_route("Jio network has had no signal in our area for a week, call drop all the time")["id"] == "telecom"
+    assert routing.keyword_route("getting spam call from telemarketing numbers every day despite DND")["id"] == "telecom"
+    # a fraud caller "claiming to be from the bank" must still go to cyber crime, not insurance
+    assert routing.keyword_route("a man claiming to be from the bank asked my OTP and money deducted via UPI")["id"] == "cybercrime"
+    for cid in ("traffic_challan", "insurance", "telecom"):
+        c = routing.category_by_id(cid)
+        assert c["sources"] and all(s.startswith("https://") for s in c["sources"])
+        assert all(ch["url"] == "" or ch["url"].startswith("https://") for ch in c["channels"])
+
+
+def test_channels_always_come_from_kb_not_model():
+    raw = json.dumps({"category_id": "insurance", "language": "en", "title": "t", "facts": {}, "missing_questions": [],
+                      "complaint_en": "Subject: claim", "summary_user_lang": "Call 1800-000-0000 or visit fake-insurance-help.com",
+                      "next_steps": ["visit fake-insurance-help.com"], "urgent": False, "confidence": 0.9,
+                      "category": {"channels": [{"label": "fake", "url": "https://fake-insurance-help.com"}]}})
+    obj = routing.enrich(routing.parse_model_json(raw))
+    assert obj["category"]["channels"] == routing.category_by_id("insurance")["channels"]

@@ -24,7 +24,7 @@
       'how.title': 'कैसे काम करता है', 'how.1t': 'अपनी भाषा में बोलिए', 'how.1': 'हिंदी, मराठी, तमिल, बांग्ला समेत 10 भारतीय भाषाएँ, और English भी। लिखना हो तो वो भी चलेगा।',
       'how.2t': 'सही दफ़्तर', 'how.2': 'हमारी जाँची हुई लिस्ट से — असली पोर्टल, हेल्पलाइन नंबर, और कितने दिन लगते हैं। कुछ भी अंदाज़े से नहीं।',
       'how.3t': 'पूरी शिकायत', 'how.3': 'साफ़-सुथरा पत्र, जो बात छूट गई उसके सवाल, और आगे क्या करना है।',
-      'cov.title': 'किन चीज़ों की शिकायत', 'cov.note': '16 तरह की शिकायतें · हर लिंक सरकारी साइट से', 'cov.urgent': 'तुरंत',
+      'cov.title': 'किन चीज़ों की शिकायत', 'cov.note': '19 तरह की शिकायतें · हर लिंक सरकारी साइट से', 'cov.urgent': 'तुरंत',
       'err.generic': 'कुछ गड़बड़ हो गई। एक बार फिर कोशिश कीजिए, या लिखकर बताइए।', 'kind.portal': 'पोर्टल', 'kind.helpline': 'हेल्पलाइन', 'kind.fallback': 'बात न बने तो',
     },
     en: {
@@ -47,7 +47,7 @@
       'how.title': 'Three steps', 'how.1t': 'Speak your language', 'how.1': 'Hindi, Marathi, Tamil, Bengali and six more Indian languages, plus English. Typing works too.',
       'how.2t': 'The right desk', 'how.2': 'Matched against a checked list of real portals, helplines and timelines. Nothing made up.',
       'how.3t': 'A complete complaint', 'how.3': 'A formal letter, questions for anything missing, and what to do next.',
-      'cov.title': 'What it covers', 'cov.note': '16 categories · every link from an official source', 'cov.urgent': 'urgent',
+      'cov.title': 'What it covers', 'cov.note': '19 categories · every link from an official source', 'cov.urgent': 'urgent',
       'err.generic': 'Something went wrong. Please try again or type your complaint.', 'kind.portal': 'Portal', 'kind.helpline': 'Helpline', 'kind.fallback': 'Escalate',
     },
   };
@@ -73,6 +73,9 @@
     ['राशन', 'Ration / PDS', 'District food office'],
     ['पेंशन, सरकारी योजना', 'Pensions & schemes', 'Scheme office / CPGRAMS'],
     ['RTI से जानकारी', 'Information (RTI)', 'Public Information Officer'],
+    ['ट्रैफ़िक चालान', 'Traffic challans', 'e-Challan → Virtual Courts'],
+    ['बीमा क्लेम', 'Insurance claims', 'Insurer → Bima Bharosa → Ombudsman'],
+    ['मोबाइल, इंटरनेट', 'Mobile & internet', 'Operator → Appellate Authority (198)'],
     ['बाकी सरकारी दफ़्तर', 'Any other department', 'CPGRAMS'],
   ];
   function renderCoverage() {

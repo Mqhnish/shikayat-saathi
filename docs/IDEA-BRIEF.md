@@ -23,7 +23,7 @@ first — the UI is voice-first and works in Hindi, English and eight other Indi
 
 1. **Speak** (or type) the problem in your language. Audio goes to S3 via a presigned URL and **Amazon Transcribe**
    identifies the language and transcribes it.
-2. **Route and draft.** A Lambda sends the transcript plus a curated knowledge base of 16 grievance categories to
+2. **Route and draft.** A Lambda sends the transcript plus a curated knowledge base of 19 grievance categories to
    **Amazon Bedrock (Nova Lite)**. The model picks the category, extracts the facts the person actually said, lists the
    required details that are missing as questions in the person's language, and writes a formal English complaint
    ready to paste into a portal. **Amazon Translate** renders it in the person's language; **Amazon Polly** can read the

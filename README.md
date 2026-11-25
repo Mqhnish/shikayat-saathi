@@ -58,7 +58,7 @@ Outputs `SiteUrl` (the prototype URL for the submission) and `ApiUrl`. Re-run th
 template.yaml                 SAM: HTTP API, 6 Lambdas, DynamoDB, 2 S3 buckets, CloudFront (OAC), IAM policies
 backend/app/handlers.py       upload_url · transcribe/status · draft · speak · get_case · stats
 backend/app/routing.py        knowledge-base access, Bedrock prompt, strict JSON parsing, keyword fallback, enrichment
-backend/app/knowledge/authorities.json   16 grievance categories → authority, channels (portal/helpline/escalation), required details, timeline
+backend/app/knowledge/authorities.json   19 grievance categories → authority, channels (portal/helpline/escalation), required details, timeline
 backend/tests/                pytest (no AWS needed)
 frontend/                     PWA: index.html, app.js, style.css, sw.js, manifest.json (Hindi/English UI; 10 transcript languages)
 scripts/local_dev.py          frontend + mock API; --real to call the real handlers

@@ -23,7 +23,7 @@ python3 -m venv .venv && .venv/bin/pip install boto3 pytest
 ```
 
 ## Current state (16 Nov 2026)
-Backend handlers, routing, KB (16 categories), prompt, fallback, SAM template, PWA frontend, local mock server, docs —
+Backend handlers, routing, KB (19 categories), prompt, fallback, SAM template, PWA frontend, local mock server, docs —
 written and unit-tested; **not yet deployed to AWS and not yet run against real Bedrock/Transcribe**. Frontend checked
 in a desktop browser against the mock only.
 

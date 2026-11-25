@@ -1,5 +1,5 @@
 {
-  "$comment": "Routing knowledge base: grievance categories → the authority that actually owns them in India, how to reach it, what a complete complaint must contain, and the official timeline where one exists. `label`, `note`, `timeline` and `authority` are shown to users and read by the model, so keep them short and plain. `addressee` is the role title for the letter's To block (no contact data); [brackets] are filled in by the person. `sources` and `check` are for the team only (never shown): `sources` lists the official pages each fact was checked against, `check` lists what still needs a click from an Indian network. Last full check: 17 Nov 2026 (see docs/KB-VERIFICATION.md). Where no national deadline exists, the timeline says so instead of guessing.",
+  "$comment": "Routing knowledge base: grievance categories → the authority that actually owns them in India, how to reach it, what a complete complaint must contain, and the official timeline where one exists. `label`, `note`, `timeline` and `authority` are shown to users and read by the model, so keep them short and plain. `addressee` is the role title for the letter's To block (no contact data); [brackets] are filled in by the person. `sources` and `check` are for the team only (never shown): `sources` lists the official pages each fact was checked against, `check` lists what still needs a click from an Indian network. Last full check: 17 Nov 2026; traffic_challan, insurance and telecom added and checked 25 Nov 2026 (see docs/KB-VERIFICATION.md). Where no national deadline exists, the timeline says so instead of guessing.",
   "verified": "2026-11-17",
   "categories": [
     {
@@ -260,6 +260,62 @@
       "timeline": "Reply within 30 days; 48 hours if it concerns someone's life or liberty",
       "tier": "central",
       "sources": ["https://rtionline.gov.in/", "https://dopt.gov.in/sites/default/files/FAQ_RTI_2012%20%281%29.pdf", "https://www.indiacode.nic.in/bitstream/123456789/18971/1/rti_act%2C_2005_%28amended%29-english_version_22_pages.pdf"]
+    },
+    {
+      "id": "traffic_challan",
+      "name": "Traffic challan: wrong or disputed e-challan, fine for a vehicle that was not there",
+      "topic": "Disputed traffic challan",
+      "keywords": ["challan", "चालान", "e-challan", "echallan", "traffic police", "traffic fine", "overspeeding", "over speeding", "speed camera", "red light", "no parking", "towed", "helmet", "seat belt", "virtual court", "parivahan"],
+      "authority": "The traffic police or transport department that issued the challan. To dispute it, ask for the case to go to court through Virtual Courts.",
+      "addressee": ["The Officer-in-Charge, Traffic Challan Cell", "[Traffic Police / Transport Department], [City]"],
+      "channels": [
+        { "type": "portal", "label": "e-Challan (Parivahan): look up the challan and its photo, or pay", "url": "https://echallan.parivahan.gov.in/", "note": "Technical problems with the site: helpdesk-echallan@gov.in" },
+        { "type": "portal", "label": "Virtual Courts: pay, or pick 'Request to Contest' if the challan is wrong", "url": "https://vcourts.gov.in/virtualcourt/", "note": "Contesting gives you a court name and a date" },
+        { "type": "fallback", "label": "The traffic police office named on the challan", "url": "" }
+      ],
+      "required_details": ["challan number", "vehicle registration number", "date, time and place shown on the challan", "offence shown", "why it is wrong (not there / already paid / different vehicle)", "photo or proof if any"],
+      "timeline": "No national deadline. If you contest, Virtual Courts gives you a court and a hearing date.",
+      "tier": "state",
+      "sources": ["https://parivahan.gov.in/", "https://parivahan.gov.in/en/content/contact-us", "https://vcourts.gov.in/virtualcourt/", "https://vcourts.gov.in/virtualcourt/help.php"],
+      "check": ["echallan.parivahan.gov.in refused the connection from this network on 25 Nov 2026; URL taken from MoRTH's parivahan.gov.in menu"]
+    },
+    {
+      "id": "insurance",
+      "name": "Insurance claim rejected or delayed, cashless refused, policy mis-sold",
+      "topic": "Insurance claim or policy problem",
+      "keywords": ["insurance", "बीमा", "bima", "insurer", "claim rejected", "claim settlement", "claim not", "क्लेम", "cashless", "mediclaim", "health insurance", "policy", "premium", "tpa", "mis-sold", "motor insurance"],
+      "authority": "Your insurance company's grievance officer first; then IRDAI's Bima Bharosa; then the Insurance Ombudsman (free)",
+      "addressee": ["The Grievance Redressal Officer", "[Insurance company name], [Branch / City]"],
+      "channels": [
+        { "type": "portal", "label": "Your insurer's grievance desk (get a complaint number)", "url": "", "note": "The Ombudsman needs you to have complained to the insurer first" },
+        { "type": "portal", "label": "Bima Bharosa (IRDAI): register or escalate a complaint", "url": "https://bimabharosa.irdai.gov.in/", "note": "It never asks for payment; ignore anyone who does" },
+        { "type": "helpline", "label": "IRDAI call centre 155255 or 1800 4254 732 (toll-free)", "url": "", "note": "Email: complaints@irdai.gov.in" },
+        { "type": "fallback", "label": "Insurance Ombudsman: free, if the insurer rejects you or does not reply in a month", "url": "https://www.cioins.co.in/" }
+      ],
+      "required_details": ["insurance company name", "policy number", "claim number and date, if a claim", "what was refused or delayed, and the amount", "insurer's complaint reference and reply", "documents: rejection letter, bills"],
+      "timeline": "Bima Bharosa: attended within 14 days. Insurance Ombudsman: apply within one year of the insurer's rejection, or of one month passing without a reply.",
+      "tier": "central",
+      "sources": ["https://bimabharosa.irdai.gov.in/", "https://bimabharosa.irdai.gov.in/Home/CallCenter", "https://www.cioins.co.in/"],
+      "check": ["Ombudsman money limit not added: cioins.co.in shows both ₹30 lakh (dispute) and ₹50 lakh (compensation) on 25 Nov 2026"]
+    },
+    {
+      "id": "telecom",
+      "name": "Mobile / broadband: no network, wrong bill, porting, spam or fraud calls",
+      "topic": "Mobile or internet service problem",
+      "keywords": ["sim card", "new sim", "sim band", "सिम", "network", "नेटवर्क", "no signal", "call drop", "recharge", "रिचार्ज", "jio", "airtel", "vodafone", "bsnl", "broadband", "wifi", "mobile data", "internet speed", "postpaid", "porting", "mnp", "spam call", "dnd", "telemarketing", "sanchar saathi", "chakshu", "tower"],
+      "authority": "Your telecom operator's complaint centre, then its Appellate Authority (TRAI rules). TRAI does not take individual complaints. Spam: TRAI DND. Fraud calls: DoT Sanchar Saathi.",
+      "addressee": ["The Complaint Centre / Appellate Authority", "[Telecom operator], [Circle / State]"],
+      "channels": [
+        { "type": "helpline", "label": "Your operator's customer care, app or website (toll-free); note the docket number sent by SMS", "url": "" },
+        { "type": "helpline", "label": "Not fixed? Appeal to the operator's Appellate Authority: call 198 (toll-free, no fee)", "url": "https://www.trai.gov.in/consumer-info/telecom/grievance-redressal-mechanism" },
+        { "type": "helpline", "label": "Spam calls or SMS: 1909 or the TRAI DND app, within 3 days", "url": "https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc" },
+        { "type": "portal", "label": "Sanchar Saathi (DoT): report fraud calls/messages (Chakshu), block a lost phone", "url": "https://www.sancharsaathi.gov.in/", "note": "Money already lost? Call 1930 first" }
+      ],
+      "required_details": ["operator name", "mobile / account number affected", "docket number from the operator", "problem: no network / billing / porting / spam", "since when and where", "for spam: the caller's number and date"],
+      "timeline": "Operator: faults 3 days, other complaints 7 days, billing 4 weeks. Appeal within 30 days; decided within 39 days.",
+      "tier": "central",
+      "sources": ["https://www.trai.gov.in/faqcategory/redressal-consumer-grievances", "https://www.trai.gov.in/faqcategory/complaint", "https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc", "https://www.trai.gov.in/sites/default/files/2024-10/TCCR_Regulations_05Jan2012.pdf", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2319087"],
+      "check": ["TRAI notified the TCCR Fourth Amendment on 2 Nov 2026 (in force about 30-90 days later); re-check timelines then", "sancharsaathi.gov.in returned 403 from this network on 25 Nov 2026; URL confirmed in PIB release 2319087 (5 Oct 2026)"]
     },
     {
       "id": "general_cpgrams",

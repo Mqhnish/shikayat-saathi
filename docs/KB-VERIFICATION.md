@@ -4,6 +4,35 @@
 This file records how they were checked. Each category in the JSON carries its own `sources` (official pages each fact
 was checked against) and `check` (what is still open). Neither field is shown to users.
 
+## 25 Nov 2026: three categories added
+
+Added because testers are likely to hit them and CLAUDE.md listed them as gaps. Each fact was read on the official
+page below on 25 Nov 2026, from a network in India.
+
+| Category | Fact | Source |
+|---|---|---|
+| traffic_challan | e-Challan portal `echallan.parivahan.gov.in` | Linked from MoRTH's parivahan.gov.in menu |
+| traffic_challan | e-Challan technical helpdesk: helpdesk-echallan@gov.in | parivahan.gov.in/en/content/contact-us |
+| traffic_challan | Virtual Courts lists state traffic departments; "Request to Contest" sends the case to a physical court with a date | vcourts.gov.in/virtualcourt/ and its help page (FAQ 2, 3, 7) |
+| insurance | Bima Bharosa: register with the insurer, escalate to IRDAI; "attended to within 14 days" | bimabharosa.irdai.gov.in |
+| insurance | IRDAI Grievance Call Centre: toll-free 155255 or 1800 4254 732, complaints@irdai.gov.in | bimabharosa.irdai.gov.in/Home/CallCenter |
+| insurance | Ombudsman: complain to the insurer first; go to the Ombudsman if no reply in one month or you disagree, within one year | cioins.co.in (Council for Insurance Ombudsmen) |
+| telecom | Two tiers: operator complaint centre, then its Appellate Authority; TRAI does not handle individual complaints | trai.gov.in FAQ "Complaint" Q1, Q6 |
+| telecom | Docket number by SMS; faults 3 days, other complaints 7 days, billing 4 weeks | trai.gov.in FAQ "Redressal of Consumer Grievances" Q2, Q7; TCCR Regulations 2012 |
+| telecom | Appeal within 30 days, no fee, also via toll-free 198; decided within 39 days | same FAQ, Q4–Q6 |
+| telecom | Spam: 1909 or TRAI DND app, within 3 days of the message | trai.gov.in FAQ "UCC" Q2 |
+| telecom | Sanchar Saathi (DoT): Chakshu for fraud calls/messages, block lost or stolen handsets | PIB release 2319087, 5 Oct 2026 |
+
+Left out on purpose: the Ombudsman's money limit (cioins.co.in shows both ₹30 lakh and ₹50 lakh), and a telecom
+complaint short code (TRAI's FAQ confirms 198 only for appeals).
+
+### Still open for these three
+
+- [ ] https://echallan.parivahan.gov.in/ refused the connection from this network; open it once on mobile data
+- [ ] https://www.sancharsaathi.gov.in/ returned 403 to both curl and Chrome from this network; open it on mobile data
+- [ ] TRAI notified the TCCR Fourth Amendment on 2 Nov 2026 (in force 30–90 days after publication). Re-check the
+      telecom timelines once it is in force
+
 ## 17 Nov 2026: full pass
 
 How: every authority, URL, helpline and timeline was checked against official government sources (ChatGPT deep research,
