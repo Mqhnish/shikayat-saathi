@@ -2,7 +2,7 @@
 """Run the labelled eval set (backend/tests/eval_cases.json) through the real /draft handler and report
 right-authority accuracy, completeness and latency.
 
-  .venv/bin/python scripts/run_eval.py                  # auto: bedrock if AWS credentials are found, else fallback
+  .venv/bin/python scripts/run_eval.py                  # fallback by default: no AWS calls
   .venv/bin/python scripts/run_eval.py --mode fallback  # no AWS: keyword routing + template letter (the app's degraded path)
   .venv/bin/python scripts/run_eval.py --mode bedrock   # real Bedrock + Translate (needs credentials and Nova Lite access)
 
@@ -105,7 +105,7 @@ def ms_summary(xs: list[float]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["auto", "fallback", "bedrock"], default="auto")
+    ap.add_argument("--mode", choices=["auto", "fallback", "bedrock"], default="fallback")
     ap.add_argument("--only", help="comma-separated case ids")
     args = ap.parse_args()
 
@@ -117,7 +117,16 @@ def main() -> int:
         return 2
     if mode == "fallback":
         use_fallback_mode()
-    handlers._save_case = lambda cid, res: None  # never write eval cases to DynamoDB
+    # Exercise authenticated refinement without ever writing evaluation data to AWS.
+    saved_cases = {}
+    def save_case(cid, res):
+        saved_cases[cid] = dict(res)
+        return True
+    def owned_case(cid, token):
+        res = saved_cases.get(cid)
+        return res if res and res["case_token"] == token else None
+    handlers._save_case = save_case
+    handlers._owned_case = owned_case
 
     cases = json.loads(CASES.read_text(encoding="utf-8"))["cases"]
     if args.only:
@@ -128,7 +137,8 @@ def main() -> int:
     for c in cases:
         res1, ms1 = draft({"transcript": c["transcript"], "language": c["language"]})
         ans = answers_for(c, res1)
-        res2, ms2 = draft({"transcript": c["transcript"], "language": c["language"], "answers": ans, "case_id": res1["case_id"]})
+        res2, ms2 = draft({"transcript": c["transcript"], "language": c["language"], "answers": ans,
+                          "case_id": res1["case_id"], "case_token": res1["case_token"]})
         lat1.append(ms1)
         lat2.append(ms2)
         got = res1["category_id"]

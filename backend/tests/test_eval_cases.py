@@ -27,6 +27,6 @@ def test_eval_cases_are_well_formed():
 
 
 def test_keyword_fallback_does_not_regress():
-    # Baseline measured 25 Nov 2026 (docs/EVAL.md): 33/60 strict with no translation. Raise this when it improves.
+    # Tuned development set, 25 Nov 2026 (docs/EVAL.md): 58/60 without translation; not held-out accuracy.
     hits = sum(routing.keyword_route(c["transcript"])["id"] == c["expected_category"] for c in CASES)
-    assert hits >= 33
+    assert hits >= 58

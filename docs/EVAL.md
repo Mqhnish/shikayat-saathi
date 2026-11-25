@@ -55,7 +55,7 @@ Each run writes every case's output, including the letter, to `eval-results/` (g
 
 ## Results
 
-### Offline fallback: measured 25 Nov 2026
+### Original offline baseline: measured 25 Nov 2026
 
 Mode `fallback`: the app's degraded path with both Bedrock and Translate unavailable, so keyword routing sees the raw
 transcript. Run on a MacBook, Python 3.14.7, with no AWS credentials. Two runs gave identical results.
@@ -101,9 +101,32 @@ This is the worst case: both AI services down at once. When only Bedrock fails o
 first translates the transcript to English with Amazon Translate, so keyword routing sees English. We expect that
 to sit much closer to the English row, but we haven't measured it yet.
 
-We didn't tune the keywords against this set. Doing so would make these numbers look better without telling us
-anything new. `backend/tests/test_eval_cases.py` holds the 33/60 baseline as a floor: a change that makes
-the fallback worse on this set fails the tests.
+The original run preceded keyword tuning. The following development run uses the same cases and must not be treated as independent accuracy evidence.
+
+### Updated offline development run: 25 Nov 2026
+
+Multilingual intent cues, word boundaries and explicit priority for RTI, payment failures and impersonation fraud
+were tuned using this set. This is a development result, not a held-out evaluation or live AWS result.
+
+| Metric | Result |
+|---|---|
+| Right authority, strict / lenient | 58/60 (96.7%) / 58/60 (96.7%) |
+| Urgent flag matches the KB | 60/60; all 8 urgent cases flagged |
+| Complete after turn 1 / after follow-ups | 0/60 / 58/60 |
+| English / Hindi / Marathi / Tamil, strict | 19/19 / 19/19 / 10/10 / 10/12 |
+| Local handler median / p95 | turn 1 and turn 2: 0.6 ms / 0.7 ms; no network calls |
+
+Re-run on 25 Nov 2026: `eval-results/fallback-20261125-200352.json` (ignored local artifact).
+
+Remaining misses: `streetlight-ta-1` and `roads-ta-1` route to CPGRAMS. Completeness checks only whether Details
+lines have values; it does not establish factual accuracy or letter quality. The fallback still asks for facts
+already present in the transcript. Native-speaker review and new unseen cases remain necessary.
+
+The 41 offline tests pass, including three-turn answer retention, case-token authorization and expiry,
+model-channel rejection, KB-controlled urgency and guidance, translation byte limits, and storage-failure handling.
+The browser mock also retained a location after a later duration answer, with the same case ID. Neither test proves
+real Bedrock, speech recognition, Polly or cloud deployment works. Eval cases use an in-memory store in both modes,
+so the evaluator never persists dummy complaints to DynamoDB. The regression floor is now 58/60 on this development set.
 
 ### Bedrock Nova Lite: not yet measured
 
@@ -127,4 +150,4 @@ mic-to-complaint time also includes Transcribe, so measure it on the live URL wi
 
 - Add real phone transcripts (Hindi, Marathi, Tamil, English) from the live app, and ask a native speaker to review
   the Marathi and Tamil cases.
-- Add Marathi and Tamil keywords to the KB for the offline fallback, then measure on new cases, not these 60.
+- Measure the updated multilingual fallback on new unseen cases and native-speaker-reviewed transcripts.
