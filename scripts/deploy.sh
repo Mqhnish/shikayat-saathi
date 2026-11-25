@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 # One-command deploy: SAM stack (API, Lambdas, DynamoDB, S3, CloudFront) + frontend upload + config.js wiring.
 # Prereqs: AWS CLI v2 + SAM CLI, credentials for the hackathon account (AWS Free Tier), Bedrock model access
-# granted once in the console (us-east-1 → Bedrock → Model access → Amazon Nova Lite).
+# checked in the console (us-east-1 → Bedrock → model catalog → Amazon Nova Lite; see docs/DEPLOY-STEPS.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 STACK="${STACK:-shikayat-saathi}"
 REGION="${AWS_REGION:-ap-south-1}"      # Mumbai for everything except Bedrock (see BedrockRegion parameter)
 
+for required_command in aws sam; do
+  if ! command -v "$required_command" >/dev/null 2>&1; then
+    echo "Missing prerequisite: $required_command. Install the official AWS CLI and SAM CLI before deploying." >&2
+    exit 1
+  fi
+done
+
 echo "▶ building"
-sam build --use-container=false
+sam build
 echo "▶ deploying stack $STACK in $REGION"
 sam deploy --stack-name "$STACK" --region "$REGION" --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
   --parameter-overrides "BedrockRegion=${BEDROCK_REGION:-us-east-1}" "BedrockModelId=${BEDROCK_MODEL_ID:-us.amazon.nova-lite-v1:0}"
