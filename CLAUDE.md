@@ -22,20 +22,23 @@ python3 -m venv .venv && .venv/bin/pip install boto3 pytest
 ./scripts/deploy.sh                                   # deploy / redeploy
 ```
 
-## Current state (16 Nov 2026)
-Backend handlers, routing, KB (19 categories), prompt, fallback, SAM template, PWA frontend, local mock server, docs —
-written and unit-tested; **not yet deployed to AWS and not yet run against real Bedrock/Transcribe**. Frontend checked
-in a desktop browser against the mock only.
+## Current state (25 Nov 2026)
+Backend handlers, routing, KB (19 categories; traffic_challan, insurance, telecom added 25 Nov), prompt, fallback, SAM
+template, PWA frontend, local mock server, docs: written and unit-tested (18 tests). 60-case eval set
+(`backend/tests/eval_cases.json`, `scripts/run_eval.py`, `docs/EVAL.md`) measured offline only: 33/60 right authority
+with Bedrock and Translate off. **Not yet deployed to AWS and not yet run against real Bedrock/Transcribe.** Frontend
+checked in a desktop browser against the mock only. `scripts/export_pdfs.py` builds the Drive-folder PDFs into
+`drive-folder/` (git-ignored).
 
 ## Open work, in priority order
 1. Deploy (`scripts/deploy.sh`) with the team AWS account; fix anything the real services reject (Bedrock model id /
    region, Transcribe language options, Polly voice availability in the chosen region). Record issues in `docs/TESTLOG.md`.
 2. Real-voice tests in Hindi, Marathi, Tamil, Indian English on a phone; tune `SYSTEM_PROMPT` in `routing.py` so the
-   JSON is reliable and the complaint reads naturally. Add 3–4 more KB categories if testers hit gaps (e.g. traffic
-   challan disputes, insurance claims via IRDAI Bima Bharosa, telecom via DoT CPGRAMS/TRAI).
-3. `docs/EVAL.md` + `backend/tests/eval_cases.json`: 60 labelled transcripts across categories/languages; a script that
-   runs them through `/draft` and reports right-authority accuracy, completeness, latency.
-4. Demo video per `docs/DEMO-VIDEO-SCRIPT.md`; export the idea brief and build summary to PDF; assemble the Drive folder.
+   JSON is reliable and the complaint reads naturally. Add KB categories if testers hit gaps (traffic
+   challans, insurance and telecom were added on 25 Nov).
+3. Run `scripts/run_eval.py --mode bedrock` after deploy and fill the Bedrock table in `docs/EVAL.md`, the idea brief
+   and the build summary (search for "after deploy"), then re-run `scripts/export_pdfs.py`.
+4. Demo video per `docs/DEMO-VIDEO-SCRIPT.md`; finish the Drive folder (`PrototypeURL.txt`, `Demo.mp4`).
 5. Nice-to-have: WhatsApp entry point (API Gateway + Twilio/Meta webhook), case lookup page by ID, Marathi/Tamil UI strings.
 
 ## Conventions
