@@ -18,6 +18,17 @@ Parameters:
     Type: String
     Default: Kajal
     Description: Amazon Polly neural voice for Hindi/English summaries.
+  UseCloudFront:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: >
+      'true' serves the PWA through CloudFront. 'false' serves it from the HTTP API (HTTPS) via SiteFunction, for
+      accounts AWS has not yet verified for CloudFront.
+
+Conditions:
+  HasCloudFront: !Equals [!Ref UseCloudFront, 'true']
+  NoCloudFront: !Equals [!Ref UseCloudFront, 'false']
 
 Globals:
   Function:
@@ -153,8 +164,24 @@ Resources:
     Properties:
       PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
 
+  SiteFunction:
+    Type: AWS::Serverless::Function
+    Condition: NoCloudFront
+    Properties:
+      CodeUri: backend/
+      Handler: app.static_site.handler
+      Environment:
+        Variables:
+          SITE_BUCKET: !Ref SiteBucket
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref SiteBucket }
+      Events:
+        Root: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /, Method: GET } }
+        Files: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: '/{proxy+}', Method: GET } }
+
   SiteOriginAccessControl:
     Type: AWS::CloudFront::OriginAccessControl
+    Condition: HasCloudFront
     Properties:
       OriginAccessControlConfig:
         Name: !Sub '${AWS::StackName}-oac'
@@ -164,6 +191,7 @@ Resources:
 
   SiteBucketPolicy:
     Type: AWS::S3::BucketPolicy
+    Condition: HasCloudFront
     Properties:
       Bucket: !Ref SiteBucket
       PolicyDocument:
@@ -177,6 +205,7 @@ Resources:
 
   SiteDistribution:
     Type: AWS::CloudFront::Distribution
+    Condition: HasCloudFront
     Properties:
       DistributionConfig:
         Enabled: true
@@ -201,7 +230,10 @@ Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
   SiteUrl:
-    Value: !Sub 'https://${SiteDistribution.DomainName}'
+    Value: !If
+      - HasCloudFront
+      - !Sub 'https://${SiteDistribution.DomainName}'
+      - !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com/'
   SiteBucketName:
     Value: !Ref SiteBucket
   AudioBucketName:
