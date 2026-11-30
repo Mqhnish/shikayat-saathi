@@ -7,7 +7,7 @@
     hi: {
       'hero.title': 'बस बोल दीजिए। सही जगह हम बता देंगे।',
       'hero.lead': 'जो परेशानी है, अपनी भाषा में वैसे ही बोलिए जैसे किसी दोस्त को बताते। हम बताएँगे कि ये किसका काम है, पूरी शिकायत लिखकर देंगे, और कहाँ जमा करनी है।',
-      'mic.idle': 'दबाइए और बोलिए', 'mic.rec': 'सुन रहे हैं… बोल चुके हों तो फिर दबाइए', 'mic.denied': 'माइक नहीं चल रहा — नीचे लिख दीजिए',
+      'mic.idle': 'दबाइए और बोलिए', 'mic.rec': 'सुन रहे हैं… बोल चुके हों तो फिर दबाइए', 'mic.denied': 'माइक नहीं चल रहा — नीचे लिख दीजिए', 'mic.browser': 'आवाज़ आपके ब्राउज़र में पहचानी जाएगी। भाषा चुनिए, बोलिए, फिर दबाइए।',
       'type.summary': 'या लिख दीजिए', 'type.placeholder': 'जैसे: 3 दिन से हमारी गली में कचरा नहीं उठा, सेक्टर 12, नोएडा', 'type.send': 'आगे चलें',
       'examples.label': 'जैसे',
       'steps.upload': 'आवाज़ भेज रहे हैं', 'steps.transcribe': 'सुन रहे हैं', 'steps.route': 'देख रहे हैं ये किसका काम है', 'steps.draft': 'शिकायत लिख रहे हैं',
@@ -30,7 +30,7 @@
     en: {
       'hero.title': 'Just say it. We\'ll tell you where it goes.',
       'hero.lead': 'Describe your problem in your own language. We find the authority that actually handles it, write a complete complaint, and tell you exactly where and how to file it.',
-      'mic.idle': 'Press to speak', 'mic.rec': 'Listening — press again when done', 'mic.denied': 'Microphone unavailable — type below',
+      'mic.idle': 'Press to speak', 'mic.rec': 'Listening — press again when done', 'mic.denied': 'Microphone unavailable — type below', 'mic.browser': 'Speech is recognised by your browser. Pick the language, speak, then press again.',
       'type.summary': 'Or write', 'type.placeholder': 'e.g. Garbage has not been collected for 3 days in Sector 12, Noida', 'type.send': 'Continue',
       'examples.label': 'Examples',
       'steps.upload': 'Uploading your voice', 'steps.transcribe': 'Listening', 'steps.route': 'Finding the right authority', 'steps.draft': 'Writing your complaint',
@@ -104,7 +104,56 @@
   // ---------- recording ----------
   let recorder, chunks = [], recording = false, startedAt = 0, timerId;
   const mic = $('mic');
+  // When the AWS account cannot use Transcribe (GET /transcribe/health), fall back to the browser's own
+  // speech recognition. The recognised text goes into the box and through the normal /draft flow.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let voiceMode = 'aws', rec, heardText = '', stoppedByUser = false;
+  function startTimer() {
+    recording = true; startedAt = Date.now();
+    mic.classList.add('recording'); $('timer').classList.remove('hidden'); $('micState').textContent = t('mic.rec');
+    timerId = setInterval(() => { const s = Math.floor((Date.now() - startedAt) / 1000); $('timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s >= 90) (voiceMode === 'browser' ? rec.stop() : recorder.stop()); }, 250);
+  }
+  function stopTimer() {
+    recording = false; clearInterval(timerId);
+    mic.classList.remove('recording'); $('timer').classList.add('hidden'); $('micState').textContent = t('mic.idle');
+  }
+  function toggleBrowserSpeech() {
+    if (recording) { stoppedByUser = true; rec.stop(); return; }
+    rec = new SR();
+    rec.lang = $('speechLang').value; rec.continuous = true; rec.interimResults = true;
+    heardText = ''; stoppedByUser = false;
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) heardText += e.results[i][0].transcript + ' '; else interim += e.results[i][0].transcript;
+      }
+      $('text').value = (heardText + interim).trim();
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stoppedByUser = false; $('micState').textContent = t('mic.denied'); } };
+    rec.onend = () => {
+      const userStopped = stoppedByUser;
+      stopTimer();
+      const text = $('text').value.trim();
+      // Submit only when the person pressed stop; if the browser ended on silence, leave the text to review or continue.
+      if (userStopped && text.length > 4) { aborter = new AbortController(); runDraft(text, rec.lang.split('-')[0]); }
+    };
+    rec.start();
+    startTimer();
+  }
+  if (API) api('/transcribe/health').then(s => {
+    if (!s || s.available !== false) return;
+    if (SR) {
+      voiceMode = 'browser';
+      $('speechLang').value = uiLang === 'en' ? 'en-IN' : 'hi-IN';
+      $('speechLang').classList.remove('hidden');
+      $('voiceNote').textContent = t('mic.browser'); $('voiceNote').classList.remove('hidden');
+    } else {
+      mic.disabled = true; $('micState').textContent = t('mic.denied');
+    }
+  }).catch(() => {});
+
   async function toggleRecord() {
+    if (voiceMode === 'browser') { toggleBrowserSpeech(); return; }
     if (recording) { recorder.stop(); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });

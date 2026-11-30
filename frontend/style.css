@@ -56,6 +56,8 @@ main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--s
 @keyframes breathe { 50% { transform: scale(1.04); } }
 .record-text { display: flex; flex-direction: column; gap: 2px; font-size: 18px; font-weight: 500; }
 .timer { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.speech-lang { align-self: flex-start; margin-top: 4px; font: inherit; font-size: 15px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--ink-2); background: transparent; color: inherit; }
+.voice-note { font-size: 13px; font-weight: 400; color: var(--ink-2); }
 
 .or { display: flex; align-items: center; gap: var(--s3); color: var(--ink-3); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; margin: var(--s5) 0 var(--s3); }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
