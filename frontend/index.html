@@ -58,7 +58,6 @@
     </div>
 
     <aside class="specimen" aria-label="Sample result">
-      <div class="spec-head"><span class="label" data-i18n="spec.label">कुछ ऐसा मिलेगा</span></div>
       <p class="spec-said">“हमारे मोहल्ले में तीन दिन से कचरा नहीं उठा, सेक्टर 12, नोएडा…”</p>
       <dl class="spec-facts">
         <dt data-i18n="spec.to">किसके पास</dt><dd>Municipal solid waste management — ward sanitary inspector</dd>
@@ -67,9 +66,10 @@
       </dl>
       <div class="spec-letter">
         <p><strong>Subject:</strong> Garbage not collected for three days — Sector 12, Noida</p>
-        <p>Respected Sir/Madam, I wish to report that household waste has not been collected in Sector 12, near the school, since 14 November. The heap is now blocking the lane and…</p>
+        <p>Respected Sir/Madam, I wish to report that household waste has not been collected in Sector 12, near the school, since 14 November. The heap is now blocking the lane and the smell reaches the classrooms.</p>
+        <p><strong>I request you to:</strong><br>1. Clear the waste within the 12-hour timeline.<br>2. Acknowledge this complaint with a reference number.</p>
+        <p><strong>Details:</strong><br>Location: Sector 12, near the school<br>Not collected since: 14 November</p>
       </div>
-      <p class="spec-foot" data-i18n="spec.foot">English में भी, आपकी भाषा में भी · कॉपी करें, PDF बनाएँ या शेयर करें</p>
     </aside>
    </div>
 
@@ -100,32 +100,33 @@
   </section>
 
   <section id="result" class="screen">
-    <div id="urgent" class="urgent hidden">
+    <div id="urgent" class="urgent r-urgent hidden">
       <span class="label" data-i18n="urgent.title">पहले ये कीजिए</span>
       <p id="urgentText"></p>
     </div>
 
-    <div class="block">
-      <span class="label" data-i18n="result.goesTo">ये शिकायत इनके पास जाएगी</span>
+    <div class="block r-head">
+      <div class="label-row"><span class="label" data-i18n="result.goesTo">ये शिकायत इनके पास जाएगी</span>
+        <span id="fallbackNote" class="draft-tag hidden" data-i18n="result.fallback">नियमों से बना मसौदा</span></div>
       <h2 id="authority"></h2>
+      <ul id="authorityMore" class="authority-more hidden"></ul>
       <p id="summary" class="summary"></p>
-      <p><button id="listen" class="link" data-i18n="result.listen">सुनिए</button></p>
-      <p id="fallbackNote" class="muted hidden" data-i18n="result.fallback">AI अभी नहीं चल रहा, इसलिए ये सीधा-सादा ढाँचा है। खाली जगहें खुद भर दीजिए।</p>
+      <button id="listen" class="btn tonal btn-icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span data-i18n="result.listen">सुनिए</span></button>
     </div>
 
-    <div class="block">
+    <div class="block r-where">
       <span class="label" data-i18n="result.where">शिकायत कहाँ करें</span>
       <ol id="channels" class="channels"></ol>
       <p class="muted"><span data-i18n="result.timeline">कितने दिन में</span> — <span id="timeline"></span></p>
     </div>
 
-    <div class="block" id="missingCard">
+    <div class="block r-missing" id="missingCard">
       <span class="label" data-i18n="result.missing">ये बता दें तो शिकायत पूरी हो जाएगी</span>
       <form id="missingForm" class="missing"></form>
-      <button id="refine" class="btn" data-i18n="result.refine">जोड़ दीजिए</button>
+      <button id="refine" class="btn tonal" data-i18n="result.refine">जोड़ दीजिए</button>
     </div>
 
-    <div class="block letter-block">
+    <div class="block letter-block r-letter">
       <div class="label-row"><span class="label" data-i18n="result.draft">आपकी शिकायत</span>
         <span class="tabs"><button data-tab="en" class="active">English</button><button data-tab="ul" id="ulTab">हिंदी</button></span></div>
       <p id="blankHint" class="blank-hint hidden"></p>
@@ -133,20 +134,20 @@
       <div id="complaintUl" class="letter hidden" contenteditable="true" spellcheck="false" aria-label="Complaint letter, translated"></div></div>
       <div class="row">
         <button id="copy" class="btn primary" data-i18n="result.copy">कॉपी करें</button>
-        <button id="print" class="btn" data-i18n="result.print">PDF</button>
-        <button id="share" class="btn" data-i18n="result.share">शेयर करें</button>
+        <button id="print" class="btn tonal" data-i18n="result.print">PDF</button>
+        <button id="share" class="btn tonal" data-i18n="result.share">शेयर करें</button>
       </div>
-      <p class="muted small"><span data-i18n="result.caseId">केस</span> <code id="caseId"></code> · <span id="elapsed"></span></p>
+      <p class="muted small case-line"><span data-i18n="result.caseId">केस</span> <span id="caseId"></span><span id="elapsed" class="hidden"></span></p>
     </div>
 
-    <div class="block facts">
+    <div class="block facts r-facts">
       <span class="label" data-i18n="result.facts">हमने क्या समझा</span>
       <dl id="facts"></dl>
       <span class="label" data-i18n="result.next">आगे क्या करें</span>
       <ol id="nextSteps"></ol>
     </div>
 
-    <p><button id="again" class="link" data-i18n="result.again">एक और शिकायत</button></p>
+    <p class="r-again"><button id="again" class="btn tonal" data-i18n="result.again">एक और शिकायत</button></p>
   </section>
 </main>
 
