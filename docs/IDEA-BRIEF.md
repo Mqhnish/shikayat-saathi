@@ -1,6 +1,6 @@
 # Idea Brief: Shikayat Saathi
 
-**Team:** Tokenisers · **Live prototype:** [live URL after deploy]
+**Team:** Tokenisers · **Live prototype:** https://jrghjxwhxh.execute-api.ap-southeast-2.amazonaws.com/
 
 **Code:** https://github.com/Mqhnish/shikayat-saathi
 

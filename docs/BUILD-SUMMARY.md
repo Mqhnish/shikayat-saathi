@@ -2,12 +2,16 @@
 
 ## Implementation and AWS service roles
 
-The following resources and integrations are implemented in `template.yaml` and the application. They have not yet
-been deployed or tested against the team's AWS account.
+The following resources and integrations are implemented in `template.yaml` and the application. The stack was
+deployed on 30 Nov 2026 to the team's account in Sydney (`ap-southeast-2`), the only region that account's organization
+policy allows. Voice upload, Amazon Transcribe (a synthetic Hindi clip transcribed in about 9 s) and Amazon Translate
+work in the deployed app. Bedrock invocation is still refused for the account ("Operation not allowed") pending AWS
+account verification, so live drafts currently use the labelled knowledge-base fallback.
+`docs/TESTLOG.md` records what the real account rejected and what changed.
 
 | Service | Role in this build | Reason for this design |
 |---|---|---|
-| S3 + CloudFront | Private static site bucket behind HTTPS; separate audio bucket for recordings, transcripts and speech output | HTTPS for microphone access; direct uploads through short-lived presigned URLs |
+| S3 + CloudFront | Private static site bucket behind HTTPS; separate audio bucket for recordings, transcripts and speech output | HTTPS for microphone access; direct uploads through short-lived presigned URLs. CloudFront awaits AWS account verification, so the live site is served from the private bucket through the HTTP API by a small Lambda (`UseCloudFront=false`) |
 | API Gateway HTTP API | Upload, transcription, drafting, speech, case read and statistics endpoints | Connects the plain browser frontend to Lambda |
 | Lambda | Six Python 3.12 arm64 functions; stdlib + boto3 | Separate permissions for upload, transcription, draft, speech, case reads and statistics |
 | Amazon Transcribe | Asynchronous speech recognition; ten Indian-language codes configured | Upload then poll without holding an audio request open; live language support pending validation |
@@ -19,8 +23,9 @@ been deployed or tested against the team's AWS account.
 | IAM + CloudWatch | Function permissions, logs and metrics | Bucket/table policies are scoped; model and language APIs use wildcard resource permissions |
 
 The frontend is plain HTML, JavaScript and CSS, with a service worker for the app shell. API responses are not
-cached. No framework or frontend build step is required. The configured deployment regions are Mumbai (`ap-south-1`)
-and, for Bedrock, `us-east-1` with `us.amazon.nova-lite-v1:0`.
+cached. No framework or frontend build step is required. The design targets Mumbai (`ap-south-1`) with
+Bedrock in `us-east-1`; the live deployment runs in Sydney (`ap-southeast-2`) with `apac.amazon.nova-lite-v1:0`, because
+of the account's region policy.
 
 ## Routing and complaint behaviour
 
