@@ -92,7 +92,7 @@ Resources:
               Resource: '*'
       Events:
         Start: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /transcribe, Method: POST } }
-        Status: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /transcribe/{job}, Method: GET } }
+        Status: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: '/transcribe/{job}', Method: GET } }
 
   DraftFunction:
     Type: AWS::Serverless::Function
@@ -135,7 +135,7 @@ Resources:
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref CasesTable }
       Events:
-        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /case/{id}, Method: GET } }
+        Http: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: '/case/{id}', Method: GET } }
 
   StatsFunction:
     Type: AWS::Serverless::Function
