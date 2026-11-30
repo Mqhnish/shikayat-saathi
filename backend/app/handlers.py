@@ -159,6 +159,14 @@ def transcribe(event, _ctx=None):
 
 def transcribe_status(event, _ctx=None):
     job = _path_param(event, "job")
+    if job == "health":
+        # Lets the frontend switch to on-device browser speech when the account cannot use Transcribe.
+        try:
+            client("transcribe").list_transcription_jobs(MaxResults=1)
+            return _resp(200, {"available": True})
+        except Exception as e:  # noqa: BLE001 - any failure means voice via Transcribe will not work
+            log.warning("transcribe unavailable: %s", e)
+            return _resp(200, {"available": False})
     r = client("transcribe").get_transcription_job(TranscriptionJobName=job)["TranscriptionJob"]
     status = r["TranscriptionJobStatus"]
     out: dict[str, Any] = {"job": job, "status": status.lower()}

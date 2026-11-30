@@ -66,3 +66,21 @@ def test_upload_url_presigns(monkeypatch):
     r = handlers.upload_url(_event({"content_type": "audio/mp4"}))
     body = json.loads(r["body"])
     assert body["upload_url"] == "https://s3/presigned" and body["key"].endswith(".mp4")
+
+
+def _health(monkeypatch, fake):
+    monkeypatch.setattr(handlers, "client", lambda name, region=None: fake)
+    r = handlers.transcribe_status(_event(method="GET", path_params={"job": "health"}))
+    return r["statusCode"], json.loads(r["body"])
+
+
+def test_transcribe_health_reports_available(monkeypatch):
+    fake = mock.Mock()
+    fake.list_transcription_jobs.return_value = {"TranscriptionJobSummaries": []}
+    assert _health(monkeypatch, fake) == (200, {"available": True})
+
+
+def test_transcribe_health_reports_blocked_account(monkeypatch):
+    fake = mock.Mock()
+    fake.list_transcription_jobs.side_effect = Exception("explicit deny in a service control policy")
+    assert _health(monkeypatch, fake) == (200, {"available": False})

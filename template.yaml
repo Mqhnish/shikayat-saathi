@@ -99,7 +99,7 @@ Resources:
         - S3WritePolicy: { BucketName: !Ref AudioBucket }
         - Statement:
             - Effect: Allow
-              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob, transcribe:ListTranscriptionJobs]
               Resource: '*'
       Events:
         Start: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /transcribe, Method: POST } }
