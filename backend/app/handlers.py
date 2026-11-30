@@ -47,6 +47,10 @@ _clients: dict[str, Any] = {}
 REQUEST_BUDGET_S = 26
 _CLIENT_CONFIG = {
     "bedrock-runtime": Config(connect_timeout=3, read_timeout=15, retries={"total_max_attempts": 1, "mode": "standard"}),
+    # Presigned URLs must name the bucket's regional endpoint: outside us-east-1 a new bucket answers the global
+    # endpoint with a 307 redirect, and the browser's audio PUT never lands.
+    "s3": Config(connect_timeout=3, read_timeout=6, retries={"total_max_attempts": 2, "mode": "standard"},
+                 signature_version="s3v4", s3={"addressing_style": "virtual"}),
 }
 _DEFAULT_CONFIG = Config(connect_timeout=3, read_timeout=6, retries={"total_max_attempts": 2, "mode": "standard"})
 
@@ -55,7 +59,11 @@ def client(name: str, region: str | None = None):
     key = f"{name}:{region or ''}"
     if key not in _clients:
         config = _CLIENT_CONFIG.get(name, _DEFAULT_CONFIG)
-        _clients[key] = boto3.client(name, region_name=region, config=config) if region else boto3.client(name, config=config)
+        home = os.environ.get("AWS_REGION")
+        if name == "s3" and home and not region:
+            _clients[key] = boto3.client("s3", region_name=home, endpoint_url=f"https://s3.{home}.amazonaws.com", config=config)
+            return _clients[key]
+        _clients[key] =boto3.client(name, region_name=region, config=config) if region else boto3.client(name, config=config)
     return _clients[key]
 
 
