@@ -1,5 +1,22 @@
 # Demo video script: target 2 minutes 50 seconds
 
+## Recorded version (1 Dec 2026)
+
+`Demo` (2 min 46 s) was recorded from the live Sydney deployment with playwright-cli, with on-screen captions in
+place of narration. How it differs from the plan below:
+
+- The Hindi fraud complaint is a synthetic sentence spoken by Amazon Polly (Kajal) and fed to Chrome as its
+  microphone, so the recording shows the real upload → S3 → Transcribe path. It routed to the National Cyber Crime
+  Reporting Portal / 1930 with the urgent banner.
+- Bedrock calls are refused for the account pending AWS verification, so every draft shown is the labelled
+  rule-based draft. The captions say so. Re-record once Bedrock works.
+- The site is served from API Gateway + Lambda, not CloudFront (CloudFront also awaits account verification); the
+  architecture slide says this.
+- Follow-up answers are synthetic ("SBI, account ending 0000 (example)", "29 November, about 9 pm").
+- Listen was not demonstrated. No console screens, credentials or account details appear.
+
+## Original plan
+
 Record only after the live stack and phone checks pass. Use synthetic complaints, amounts and locations. Keep account
 numbers, credentials, tokens, real messages and AWS account details out of the recording. This is a recording plan;
 none of the cloud results below have been observed yet. If using the local mock for a rehearsal, say so explicitly.
