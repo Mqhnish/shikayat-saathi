@@ -1,8 +1,2 @@
-PENDING: the team has not deployed this prototype to AWS.
-No live URL is available yet.
-
-After successful deployment, replace this file with:
-Prototype: <actual SiteUrl from scripts/deploy.sh>
-API: <actual ApiUrl from scripts/deploy.sh>
-
-Follow docs/DEPLOY-STEPS.md. Do not submit this placeholder as a live prototype.
+Prototype: https://jrghjxwhxh.execute-api.ap-southeast-2.amazonaws.com/
+API: https://jrghjxwhxh.execute-api.ap-southeast-2.amazonaws.com
