@@ -13,7 +13,7 @@ account verification, so live drafts currently use the labelled knowledge-base f
 |---|---|---|
 | S3 + CloudFront | Private static site bucket behind HTTPS; separate audio bucket for recordings, transcripts and speech output | HTTPS for microphone access; direct uploads through short-lived presigned URLs. CloudFront awaits AWS account verification, so the live site is served from the private bucket through the HTTP API by a small Lambda (`UseCloudFront=false`) |
 | API Gateway HTTP API | Upload, transcription, drafting, speech, case read and statistics endpoints | Connects the plain browser frontend to Lambda |
-| Lambda | Six Python 3.12 arm64 functions; stdlib + boto3 | Separate permissions for upload, transcription, draft, speech, case reads and statistics |
+| Lambda | Six Python 3.12 arm64 API functions, plus a site function when CloudFront is off; stdlib + boto3 | Separate permissions for upload, transcription, draft, speech, case reads and statistics |
 | Amazon Transcribe | Asynchronous speech recognition; ten Indian-language codes configured | Upload then poll without holding an audio request open; live language support pending validation |
 | Amazon Bedrock Nova Lite | Converse call for category, extracted facts, questions and English letter | IAM-based invocation; model ID and region configurable |
 | Amazon Translate | English letter and trusted summary to the transcript language | Local-language copy; failures leave the English letter available |
@@ -57,8 +57,10 @@ which keeps the labelled fallback reachable when Bedrock is slow.
 - A desktop browser mock retained the first answer after a later answer and kept the same case. This was a typed
   mock test, not a cloud or phone voice test. `docs/EVAL.md` describes the method and its limits.
 
-**Live Bedrock evaluation:** [result after deploy]. Deployment, speech recognition, translation quality, Polly,
-mobile permissions and end-to-end completion time remain unverified. The eval runner invokes the local handler and
+**Live Bedrock evaluation:** not yet measured; the deployed account refuses Bedrock calls ("Operation not allowed")
+pending AWS verification, so live drafts use the labelled fallback. The deployed stack passed a typed smoke test and
+a synthetic Hindi voice test (`docs/TESTLOG.md`). Translation quality, Polly playback, mobile permissions and
+end-to-end completion time on a real phone remain unverified. The eval runner invokes the local handler and
 live model services in Bedrock mode; it does not test API Gateway or a deployed Lambda.
 
 ## Access, retention and costs
@@ -73,5 +75,5 @@ The current public API design has no account login or general abuse/cost protect
 wider use. Statistics scan stored cases and are not a validated measure of distinct users or resolved complaints.
 
 No cloud costs have been measured. Free Tier eligibility and credits depend on the account; do not assume the stack
-is free. Before deployment, the team leader should configure the $5 budget notification described in
+is free. A $5 monthly budget notification (`shikayat-saathi-monthly`) exists on the deployed account, as described in
 `docs/DEPLOY-STEPS.md`. A budget notification is not a spending cap.

@@ -15,7 +15,7 @@ verify allegations or guarantee that an authority will accept or resolve them.
 
 1. **Describe the problem.** The frontend accepts typed text and implements microphone recording. The AWS voice path
    uploads audio through a presigned S3 URL and polls Amazon Transcribe. Ten transcript language codes are configured;
-   the interface has Hindi and English text. Live speech support has not yet been tested.
+   the interface has Hindi and English text. On the deployed app a synthetic Hindi clip was transcribed in about 9 s; real-phone speech has not been tested.
 2. **Choose a category and draft.** Lambda sends the transcript and a knowledge base of 19 categories to Amazon
    Bedrock Nova Lite. The model is instructed to extract facts, ask for missing details and write an English letter.
    The app assigns the authority, addressee, filing channels, timeline, urgency and next steps from the chosen KB
@@ -37,7 +37,8 @@ draft handler with Bedrock and Translate disabled: **58/60 correct routes (96.7%
 The router was tuned on this set, so this is a development result, not independent accuracy. On **24 new held-out
 sentences** (six per language) the same fallback routed **17/24** correctly; the pre-tuning router got 10/24. Completeness checks
 filled fields, not whether the facts or prose are correct. Two Tamil cases still route to CPGRAMS. Native-speaker
-review and unseen cases are pending. **Live Bedrock results:** [result after deploy]. Voice accuracy, phone completion
+review and unseen cases are pending. **Live Bedrock results:** not yet measured; the deployed account refuses Bedrock calls pending AWS verification, so
+live drafts use the labelled fallback. Voice accuracy, phone completion
 time and user impact have not been measured. Targets for live testing are at least 90% routing accuracy, 85% filled
 details after follow-ups, and median voice-to-finished-complaint time under 60 seconds.
 
@@ -49,5 +50,4 @@ analytics, but complaint text and answers can contain personal information. A pr
 refinements; only its hash is stored. Audio deletion is scheduled after two days and cases after 30 days. The app
 denies expired case reads while scheduled deletion is pending. No real personal data was used in the offline eval.
 
-**Submission state:** local prototype and tests complete; AWS deployment, phone tests, live evaluation and demo video
-remain pending. Costs depend on usage and the team's account eligibility; no cloud cost has been measured.
+**Submission state:** deployed on AWS (Sydney) with voice, Transcribe and Translate working; Bedrock calls await AWS account verification. Phone tests, live Bedrock evaluation and the demo video remain pending. Costs depend on usage and the team's account eligibility; no cloud cost has been measured.
