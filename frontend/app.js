@@ -12,7 +12,7 @@
       'examples.label': 'जैसे',
       'steps.upload': 'आवाज़ भेज रहे हैं', 'steps.transcribe': 'सुन रहे हैं', 'steps.route': 'देख रहे हैं ये किसका काम है', 'steps.draft': 'शिकायत लिख रहे हैं',
       'common.cancel': 'रहने दें', 'urgent.title': 'पहले ये कीजिए',
-      'result.goesTo': 'ये शिकायत इनके पास जाएगी', 'result.listen': 'सुनिए', 'result.fallback': 'AI अभी नहीं चल रहा, इसलिए ये सीधा-सादा ढाँचा है। खाली जगहें खुद भर दीजिए।',
+      'result.goesTo': 'ये शिकायत इनके पास जाएगी', 'result.listen': 'सुनिए', 'result.fallback': 'नियमों से बना मसौदा',
       'result.where': 'शिकायत कहाँ करें', 'result.timeline': 'कितने दिन में', 'result.missing': 'ये बता दें तो शिकायत पूरी हो जाएगी', 'result.refine': 'जोड़ दीजिए',
       'result.blanks': n => `${n} जगह खाली हैं — सीधे पत्र में ही भर दीजिए।`, 'result.noBlanks': 'पत्र तैयार है। कुछ बदलना हो तो सीधे पत्र में बदल दीजिए।',
       'result.draft': 'आपकी शिकायत', 'result.copy': 'कॉपी करें', 'result.copied': 'कॉपी हो गई', 'result.print': 'PDF', 'result.share': 'शेयर करें', 'result.caseId': 'केस',
@@ -35,7 +35,7 @@
       'examples.label': 'Examples',
       'steps.upload': 'Uploading your voice', 'steps.transcribe': 'Listening', 'steps.route': 'Finding the right authority', 'steps.draft': 'Writing your complaint',
       'common.cancel': 'Cancel', 'urgent.title': 'First',
-      'result.goesTo': 'This complaint goes to', 'result.listen': 'Listen', 'result.fallback': 'Note: the AI service was unavailable, so this draft was built from rules — fill in the details yourself.',
+      'result.goesTo': 'This complaint goes to', 'result.listen': 'Listen', 'result.fallback': 'Rule-based draft',
       'result.where': 'Where to file', 'result.timeline': 'Timeline', 'result.missing': 'To complete the complaint', 'result.refine': 'Add answers',
       'result.blanks': n => `${n} ${n === 1 ? 'blank' : 'blanks'} to fill — type straight into the letter.`, 'result.noBlanks': 'The letter is complete. You can still edit it directly.',
       'result.draft': 'Ready complaint', 'result.copy': 'Copy', 'result.copied': 'Copied', 'result.print': 'PDF', 'result.share': 'Share', 'result.caseId': 'Case',
@@ -242,8 +242,16 @@
     const c = r.category;
     $('urgent').classList.toggle('hidden', !c.urgent);
     $('urgentText').textContent = c.urgent ? c.channels[0].label : '';
-    $('authority').textContent = c.authority;
-    $('summary').textContent = r.summary_user_lang;
+    // One authority as the headline; any others ("A; B; C") as a short list under it.
+    const parts = String(c.authority || '').split(/;\s*/).map(x => x.trim()).filter(Boolean).map(cap);
+    $('authority').textContent = parts[0] || '';
+    const more = $('authorityMore'); more.innerHTML = '';
+    parts.slice(1).forEach(x => { const li = document.createElement('li'); li.textContent = x; more.appendChild(li); });
+    more.classList.toggle('hidden', parts.length < 2);
+    // The rule-based summary only restates the authority; show a summary only when it adds something.
+    const sum = r.summary_user_lang || '';
+    $('summary').textContent = sum;
+    $('summary').classList.toggle('hidden', !sum || parts.some(x => sum.includes(x)) || sum.includes(c.authority));
     $('fallbackNote').classList.toggle('hidden', !r.fallback);
     $('listen').disabled = !['hi', 'en'].includes(r.language) || Boolean(r.demo);
     $('listen').title = ['hi', 'en'].includes(r.language) ? '' : 'Speech playback is available in Hindi and English only';
@@ -260,7 +268,7 @@
     $('timeline').textContent = c.timeline;
     const form = $('missingForm'); form.innerHTML = '';
     (r.missing_questions || []).forEach((q, i) => {
-      const label = document.createElement('label'); label.textContent = q;
+      const label = document.createElement('label'); label.textContent = cap(q.replace(/\?+$/, '?'));
       const input = document.createElement('input'); input.name = 'q' + i; input.dataset.q = q; label.appendChild(input); form.appendChild(label);
     });
     $('missingCard').classList.toggle('hidden', !(r.missing_questions || []).length);
@@ -273,20 +281,28 @@
     $('ulTab').classList.toggle('hidden', !r.complaint_user_lang || r.language === 'en');
     document.querySelector('.tabs').classList.toggle('hidden', !r.complaint_user_lang || r.language === 'en');
     setTab(r.language !== 'en' && r.complaint_user_lang ? 'ul' : 'en');
-    $('caseId').textContent = r.case_id;
+    $('caseId').textContent = String(r.case_id || '').slice(0, 6).toUpperCase(); $('caseId').title = r.case_id || '';
     $('elapsed').textContent = r.elapsed_ms ? (r.elapsed_ms / 1000).toFixed(1) + ' s' : '';
     const facts = $('facts'); facts.innerHTML = '';
     facts.previousElementSibling.classList.toggle('hidden', !Object.keys(r.facts || {}).length);
     Object.entries(r.facts || {}).forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k.replace(/_/g, ' '); const dd = document.createElement('dd'); dd.textContent = v; facts.append(dt, dd); });
     const ns = $('nextSteps'); ns.innerHTML = '';
-    (r.next_steps || []).forEach(s => { const li = document.createElement('li'); li.textContent = s; ns.appendChild(li); });
+    const chLabels = new Set(c.channels.map(x => x.label));
+    const steps = (r.next_steps || []).filter(s => !chLabels.has(s));
+    steps.forEach(s => { const li = document.createElement('li'); li.textContent = s; ns.appendChild(li); });
+    ns.previousElementSibling.classList.toggle('hidden', !steps.length);
+    $('facts').closest('.block').classList.toggle('hidden', !steps.length && !Object.keys(r.facts || {}).length);
     $('copy').textContent = t('result.copy');
   }
   // The letter: one line per row, [blanks] highlighted, Subject bold. Editable in place; copy reads innerText.
+  const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
   const esc = x => x.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   function letterInto(el, text) {
     el.innerHTML = text.split('\n').map(line => {
-      let h = esc(line).replace(/\[([^\]]+)\]/g, '<mark class="blank">[$1]</mark>');
+      // "Label: [label]" shows the label's own casing in the blank ("NSP application ID: [NSP application ID]").
+      const norm = x => x.toLowerCase().replace(/\?+$/, '').trim();
+      const tidy = line.replace(/\?+:\s/, ': ').replace(/^([^:\[]+):\s*\[([^\]]+)\]$/, (m, l, x) => norm(l) === norm(x) ? `${l}: [${l.replace(/\?+$/, '')}]` : m).replace(/\[([^\]]+)\]/g, (m, x) => `[${cap(x.replace(/\?+$/, ''))}]`);
+      let h = esc(tidy).replace(/\[([^\]]+)\]/g, '<mark class="blank">[$1]</mark>');
       if (/^(Subject|विषय)\s*:/.test(line)) h = `<strong>${h}</strong>`;
       else if (/^(Details|Enclosures|I request you to)\s*:\s*$/.test(line)) h = `<span class="head">${h}</span>`;
       return line.trim() ? `<div>${h}</div>` : '<div><br></div>';
